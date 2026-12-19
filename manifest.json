@@ -1,0 +1,12 @@
+{
+  "background_color": "#080d22",
+  "description": "OMNISIA — Encyclopédie interactive des connaissances.",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "huiatua13-lgtm.github",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "huiatua13-lgtm.github",
+  "start_url": "/",
+  "theme_color": "#080d22"
+}
