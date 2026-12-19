@@ -1,0 +1,1714 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d22">
+<meta name="description" content="OMNISIA — Encyclopédie interactive des connaissances.">
+<title>OMNISIA — Version 1.5</title>
+<style>
+:root{color-scheme:dark;--bg:#070c1d;--panel:#101b38;--line:#49639c;--blue:#9dc5ff;--gold:#ffe29a;--muted:#b9c9ed}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#1a2852,#080d22 55%,#02040d);color:white;font-family:system-ui,Arial;text-align:center}
+button,input{font:inherit}button{color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{padding:25px 12px 10px}
+h1{font-size:clamp(38px,9vw,62px);letter-spacing:7px;margin:5px;text-shadow:0 0 20px #65baff}
+.subtitle{letter-spacing:3px;color:#aebfe8;font-size:12px}
+header p{color:var(--muted);font-size:14px}
+#searchArea{width:min(92%,600px);margin:18px auto;position:relative;z-index:3}
+#searchInput{width:100%;padding:14px 18px;border-radius:30px;border:1px solid #6a8acb;background:#101a36;color:white}
+#searchResults{max-height:260px;overflow:auto;text-align:left}
+.search-result{display:block;width:100%;padding:12px;margin:5px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left}
+.search-result small{display:block;color:var(--blue)}
+#galaxy{padding:5px 10px 20px}
+#galaxy3d{width:100%;height:min(65vh,610px);min-height:370px;overflow:hidden;border-radius:20px;touch-action:pan-y}
+#galaxy3d canvas{display:block;width:100%;height:100%}
+#fallback{display:none;grid-template-columns:repeat(3,1fr);gap:12px;max-width:600px;margin:15px auto}
+.planet{min-height:95px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#789dff,#182452 70%);border:2px solid #8daeff;box-shadow:0 0 18px #426edc}
+.sun{background:radial-gradient(circle,#fff5bc,#ff9d32 55%,#9e3c1b);color:#251400}
+.hint{font-size:13px;color:var(--muted)}
+.toolbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px auto}
+.action,.topic-button,.level-button,.chapter-button,.figure-button,.connection-button{border:1px solid #6687c8;background:#17274c;border-radius:12px;padding:11px 15px}
+.action:hover,.topic-button:hover,.level-button:hover,.chapter-button:hover,.figure-button:hover{background:#294879}
+.panel{display:none;width:min(95%,1000px);margin:20px auto 40px;padding:22px;background:rgba(12,22,48,.97);border:1px solid var(--line);border-radius:20px;box-shadow:0 0 25px #172c59}
+h2{font-size:clamp(23px,5vw,31px);color:var(--gold)}
+h3{color:#bcd3ff}
+.description{max-width:800px;margin:12px auto 22px;color:#d6def4;line-height:1.85}
+#topics{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.topic-button{min-width:130px}
+.section{margin:25px auto;padding:19px 14px;max-width:850px;background:rgba(5,12,30,.65);border:1px solid #344b7d;border-radius:18px}
+.section-intro{color:var(--muted);font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0}
+.level-button{flex:1;min-width:110px}
+.level-button.active,.chapter-button.active,.figure-button.active{background:#294879;border-color:#a4c9ff;box-shadow:0 0 14px #426edc}
+.content{display:none;text-align:left;padding:18px;margin-top:12px;border-radius:14px;background:rgba(24,39,75,.8);border:1px solid #405b91;line-height:1.85}
+.content h3{color:var(--gold);margin-top:0}
+.content h4{color:#a9caff;margin:18px 0 5px}
+.content p{color:#e0e7f7}
+.content ul{color:#d5e1fa;line-height:1.9}
+.note{border-left:3px solid #76aaff;padding:12px;background:#263c602e;color:#c8d9fa;margin-top:18px;font-size:13px}
+#figureList,#chapterList{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:18px 0}
+.figure-button,.chapter-button{text-align:left;background:#142342}
+.figure-button small{display:block;color:#a9caff;margin-top:4px}
+.figure-card{border:1px solid #6687c8;border-radius:16px;background:linear-gradient(135deg,#1a2d54,#101a34);padding:18px;margin:16px 0;text-align:left}
+.figure-card h3{font-size:22px;color:var(--gold);margin:0 0 5px}
+.figure-meta{color:#9dbdff;font-size:12px;margin-bottom:15px}
+.figure-card h4{color:#a9caff;margin:17px 0 5px}
+.figure-card p{line-height:1.8;color:#e0e7f7;margin:5px 0}
+.figure-card .quote{border-left:3px solid var(--gold);padding:10px 14px;background:#ffe29a12;color:#ffe9b5}
+#knowledgeMap{position:relative;max-width:650px;height:290px;margin:20px auto;background:radial-gradient(circle,#1c2b55,#0b132c 70%);border:1px solid #344b7d;border-radius:18px;overflow:hidden}
+#knowledgeMap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map-line{stroke:#7caeff;stroke-width:1.7;opacity:.7}
+.map-node{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:76px;height:76px;padding:4px;border:2px solid #91baff;color:white;font-size:10px;background:radial-gradient(circle at 30% 25%,#8aabff,#273d83 70%);overflow-wrap:anywhere}
+.map-center{width:94px;height:94px;background:radial-gradient(circle,#fff4b0,#f5a52c 65%,#8b431d);border-color:#ffe6a0;color:#251400;font-weight:bold}
+#connectionInsight{display:none;text-align:left;padding:16px;border:1px solid #8daeff;border-radius:16px;background:#172b50;margin:15px auto;max-width:700px}
+.timeline{border-left:3px solid #76aaff;padding-left:20px;margin:18px}
+.timeline-item{padding-bottom:12px;position:relative}
+.timeline-item:before{content:"";position:absolute;left:-27px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.timeline-date{color:var(--blue);font-weight:bold;font-size:13px}
+footer{padding:20px;color:#7f91bb;font-size:12px}
+@media(max-width:560px){#galaxy3d{height:55vh;min-height:350px}.panel{padding:13px}.section{padding:14px 10px}.content{padding:13px}#knowledgeMap{height:270px}.map-node{width:68px;height:68px;font-size:9px}.map-center{width:84px;height:84px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>OMNISIA</h1>
+<div class="subtitle">GALAXY — VERSION 1.5</div>
+<p>Une encyclopédie interactive pour explorer, comprendre et relier les connaissances.</p>
+</header>
+
+<div id="searchArea">
+<input id="searchInput" type="search" placeholder="Rechercher un domaine, un sujet ou un chercheur…" aria-label="Rechercher">
+<div id="searchResults" aria-live="polite"></div>
+</div>
+
+<section id="galaxy">
+<div id="galaxy3d"></div>
+<div id="fallback"></div>
+<p class="hint">Fais glisser la galaxie · Sélectionne une planète pour explorer son domaine.</p>
+<div class="toolbar">
+<button class="action" id="homeButton">⌂ Accueil</button>
+<button class="action" id="motionButton">Ⅱ Mettre en pause</button>
+</div>
+</section>
+
+<section id="details" class="panel">
+<h2 id="domainTitle"></h2>
+<p id="domainDescription" class="description"></p>
+<div id="topics"></div>
+<div class="toolbar"><button class="action" data-action="galaxy">← Retour à la galaxie</button></div>
+</section>
+
+<section id="topicDetails" class="panel">
+<h2 id="topicTitle"></h2>
+<p id="topicDescription" class="description"></p>
+
+<section class="section">
+<h3>🧭 Explorer cette connaissance</h3>
+<p class="section-intro">Trois niveaux pour comprendre progressivement le sujet.</p>
+<div class="tabs">
+<button class="level-button active" data-level="discovery">🌱 Découverte</button>
+<button class="level-button" data-level="deep">🔭 Approfondissement</button>
+<button class="level-button" data-level="expert">🧠 Expert</button>
+</div>
+<div id="levelContent" class="content" style="display:block"></div>
+</section>
+
+<section class="section">
+<h3>🔬 Figures emblématiques et chercheurs</h3>
+<p class="section-intro">Leurs hypothèses, leurs recherches, leurs découvertes et l'influence de leurs travaux.</p>
+<div id="figureList"></div>
+<div id="figureContent" class="content"></div>
+</section>
+
+<section class="section">
+<h3>📚 Bibliothèque de connaissances</h3>
+<p class="section-intro">Des chapitres pour approfondir les notions essentielles.</p>
+<div id="chapterList"></div>
+<div id="chapterContent" class="content"></div>
+</section>
+
+<section class="section">
+<h3>🌐 Carte des connaissances liées</h3>
+<p class="section-intro">Explore les relations entre les différents sujets.</p>
+<div id="knowledgeMap"></div>
+<div id="connectionInsight"></div>
+<div id="connections"></div>
+</section>
+
+<div class="toolbar">
+<button class="action" data-action="domain">← Retour au domaine</button>
+<button class="action" data-action="galaxy">⌂ Accueil</button>
+</div>
+</section>
+
+<footer>OMNISIA — Explorer, comprendre et relier les connaissances · Version 1.5</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+"use strict";
+
+/* ================================
+   BASE DES HUIT DOMAINES
+================================ */
+
+const knowledge={
+"Sciences":{
+description:"Les sciences construisent des connaissances sur le monde grâce à l'observation, au raisonnement, à la mesure et à l'expérimentation. Elles cherchent à expliquer les phénomènes et à produire des modèles vérifiables.",
+topics:{
+"Physique":"La physique étudie la matière, l'énergie, les mouvements, les forces, l'espace et le temps. Elle cherche les lois fondamentales qui décrivent la nature.",
+"Chimie":"La chimie étudie la composition, la structure et les transformations de la matière. Elle explique comment les atomes et les molécules interagissent.",
+"Biologie":"La biologie étudie les êtres vivants, leur fonctionnement, leur évolution et leurs relations avec leur environnement.",
+"Mathématiques":"Les mathématiques étudient les nombres, les formes, les structures et les relations logiques. Elles constituent un langage essentiel pour de nombreuses sciences.",
+"Astronomie":"L'astronomie observe les étoiles, les planètes, les galaxies et les autres objets de l'Univers."
+}},
+"Univers":{
+description:"L'Univers rassemble l'espace, le temps, la matière et l'énergie. La cosmologie cherche à comprendre son origine, son évolution, sa structure et son avenir.",
+topics:{
+"Galaxies":"Les galaxies sont de vastes ensembles d'étoiles, de gaz, de poussières et de matière noire liés par la gravitation.",
+"Trous noirs":"Les trous noirs sont des régions de l'espace-temps où la gravitation est si intense qu'au-delà de l'horizon des événements, rien ne peut s'échapper.",
+"Étoiles":"Les étoiles sont des objets célestes qui produisent de l'énergie, principalement grâce à la fusion nucléaire dans leur cœur.",
+"Planètes":"Les planètes orbitent autour d'une étoile ou peuvent exister librement dans l'espace. Elles présentent une grande diversité de compositions et d'environnements.",
+"Big Bang":"Le Big Bang est le modèle scientifique décrivant l'évolution de l'Univers depuis un état primordial extrêmement chaud et dense."
+}},
+"Histoire":{
+description:"L'histoire étudie les sociétés humaines du passé à partir des traces, des archives, des objets, des documents et des témoignages. Elle confronte les sources pour reconstruire et interpréter les événements.",
+topics:{
+"Antiquité":"L'Antiquité regroupe des civilisations anciennes comme l'Égypte, la Mésopotamie, la Grèce et Rome.",
+"Moyen Âge":"Le Moyen Âge est une longue période de transformations politiques, sociales, religieuses et économiques, particulièrement en Europe.",
+"Renaissance":"La Renaissance est une période de renouveau artistique, scientifique et intellectuel qui s'est développée dans différentes régions d'Europe.",
+"Révolutions":"Les révolutions sont des transformations profondes qui bouleversent les institutions, les sociétés ou les idées.",
+"Civilisations":"Les civilisations sont des sociétés humaines organisées autour de cultures, de techniques, d'institutions et de systèmes de pensée."
+}},
+"Philosophie":{
+description:"La philosophie examine les grandes questions de l'existence, de la connaissance, de la vérité, de la morale, de la liberté et de la société. Elle s'appuie sur l'argumentation et l'examen critique des idées.",
+topics:{
+"Conscience":"La conscience concerne l'expérience subjective, la perception de soi et du monde, ainsi que la capacité de réfléchir à ses propres pensées.",
+"Éthique":"L'éthique examine les valeurs, les responsabilités et les principes qui peuvent guider les décisions humaines.",
+"Liberté":"La liberté interroge la capacité de choisir et d'agir, mais aussi les contraintes qui influencent les décisions.",
+"Vérité":"La vérité concerne ce qui est conforme aux faits ou à la réalité et les méthodes permettant de distinguer le vrai du faux.",
+"Existence":"La philosophie de l'existence réfléchit à la condition humaine, au sens de la vie et à la place de l'individu dans le monde."
+}},
+"Technologie":{
+description:"La technologie rassemble les outils, les méthodes et les inventions conçus pour répondre à des besoins. Elle transforme les sociétés et soulève des questions scientifiques, économiques et éthiques.",
+topics:{
+"Intelligence artificielle":"L'intelligence artificielle regroupe des méthodes informatiques permettant à des systèmes d'effectuer des tâches comme reconnaître des motifs, traiter le langage ou produire des prédictions.",
+"Robotique":"La robotique conçoit des machines capables de percevoir leur environnement, de traiter des informations et d'effectuer des actions.",
+"Informatique":"L'informatique étudie le traitement automatique de l'information, les algorithmes, les logiciels et les systèmes numériques.",
+"Réseaux":"Les réseaux relient des appareils pour permettre l'échange d'informations et le partage de ressources.",
+"Énergie":"Les technologies énergétiques permettent de produire, transformer, stocker et utiliser différentes formes d'énergie."
+}},
+"Arts":{
+description:"Les arts sont des formes de création et d'expression qui transmettent des idées, des émotions et des visions du monde. Leur étude permet de comprendre les cultures et les transformations esthétiques.",
+topics:{
+"Peinture":"La peinture utilise des couleurs, des matières, des formes et des compositions pour représenter ou interpréter le monde.",
+"Musique":"La musique organise les sons et les silences à travers le rythme, la mélodie, l'harmonie et le timbre.",
+"Cinéma":"Le cinéma associe images en mouvement, montage, son et narration pour créer des œuvres audiovisuelles.",
+"Architecture":"L'architecture conçoit les espaces dans lesquels vivent les sociétés. Elle associe technique, esthétique, fonction et environnement.",
+"Littérature":"La littérature utilise le langage écrit pour raconter, décrire, transmettre des idées et explorer l'expérience humaine."
+}},
+"Nature":{
+description:"La nature rassemble les êtres vivants, les milieux naturels et les phénomènes qui composent notre planète. L'écologie étudie les relations entre les organismes et leur environnement.",
+topics:{
+"Écosystèmes":"Les écosystèmes réunissent des organismes vivants et leur milieu physique. Ils fonctionnent grâce à des interactions complexes.",
+"Océans":"Les océans couvrent la majeure partie de la surface terrestre. Ils régulent le climat et abritent une biodiversité considérable.",
+"Forêts":"Les forêts sont des milieux dominés par les arbres. Elles stockent du carbone, influencent le cycle de l'eau et abritent de nombreuses espèces.",
+"Animaux":"Les animaux constituent un groupe très diversifié d'organismes vivants présentant des adaptations variées.",
+"Climat":"Le climat décrit les conditions météorologiques moyennes d'une région sur de longues périodes."
+}},
+"Géographie":{
+description:"La géographie étudie les territoires, les paysages, les populations et les relations entre les sociétés et leur environnement. Elle associe observations, cartes et analyses spatiales.",
+topics:{
+"Continents":"Les continents sont les grandes masses de terres émergées de la surface terrestre.",
+"Océans":"Les océans sont les vastes étendues d'eau salée qui séparent et relient les continents.",
+"Montagnes":"Les montagnes sont des reliefs élevés façonnés par la tectonique, le volcanisme et l'érosion.",
+"Pays":"Les pays sont des territoires organisés politiquement, avec des frontières, des institutions et des populations.",
+"Climats":"Les climats correspondent aux conditions atmosphériques habituelles d'un territoire sur de longues périodes."
+}}
+};
+
+/* ================================
+   CHERCHEURS ET FIGURES HISTORIQUES
+================================ */
+
+const figures={
+
+"Physique":[
+{
+name:"Isaac Newton",dates:"1643–1727 · Angleterre",
+field:"Mécanique classique et gravitation",
+hypothesis:"Les mouvements terrestres et célestes peuvent être décrits par des lois mathématiques communes. La gravitation agit entre les corps possédant une masse.",
+research:"Newton étudie les mouvements, les forces et les travaux de Galilée et Kepler. Il développe une méthode mathématique permettant de décrire les changements de mouvement.",
+discovery:"Il formule les trois lois du mouvement et la loi de la gravitation universelle. Il contribue aussi au développement du calcul infinitésimal et à l'optique.",
+conclusion:"Les mêmes principes physiques peuvent expliquer la chute d'un objet et le mouvement orbital d'une planète.",
+impact:"Ses travaux fondent une grande partie de la mécanique classique et influencent profondément la physique pendant plusieurs siècles.",
+limit:"La mécanique newtonienne est extrêmement efficace à l'échelle quotidienne, mais doit être complétée par la relativité et la mécanique quantique dans certains domaines."
+},
+{
+name:"Albert Einstein",dates:"1879–1955 · Allemagne, Suisse et États-Unis",
+field:"Relativité et physique théorique",
+hypothesis:"Les lois de la physique doivent être les mêmes pour tous les observateurs inertiels et la vitesse de la lumière dans le vide est constante.",
+research:"En 1905, il étudie notamment la lumière, le mouvement brownien et la relativité restreinte. Il poursuit ensuite ses travaux sur la gravitation et l'espace-temps.",
+discovery:"Il établit la relativité restreinte, la relation E=mc² et, en 1915, la relativité générale, qui décrit la gravitation comme une courbure de l'espace-temps.",
+conclusion:"L'espace et le temps sont liés. La gravitation peut être comprise comme une manifestation de la géométrie de l'espace-temps.",
+impact:"Ses théories ont transformé la cosmologie, l'astrophysique et notre compréhension de l'Univers.",
+limit:"La relativité générale et la physique quantique ne sont pas encore réunies dans une théorie complète de la gravitation quantique."
+},
+{
+name:"Galilée",dates:"1564–1642 · Italie",
+field:"Mécanique et astronomie",
+hypothesis:"L'observation et l'expérience permettent de remettre en question les anciennes représentations du mouvement et du cosmos.",
+research:"Il réalise des expériences sur la chute des corps et améliore l'utilisation de la lunette astronomique pour observer le ciel.",
+discovery:"Il observe les satellites de Jupiter, les phases de Vénus, les reliefs lunaires et les taches solaires. Ces observations soutiennent une cosmologie non géocentrique.",
+conclusion:"Les observations astronomiques contredisent plusieurs éléments du modèle géocentrique traditionnel.",
+impact:"Il contribue à installer une méthode scientifique fondée sur l'observation, la mesure et les mathématiques.",
+limit:"Ses travaux s'inscrivent dans une révolution scientifique collective à laquelle ont également contribué Copernic, Kepler et d'autres chercheurs."
+}
+],
+
+"Chimie":[
+{
+name:"Antoine Lavoisier",dates:"1743–1794 · France",
+field:"Chimie moderne",
+hypothesis:"Les transformations chimiques doivent être étudiées par des mesures quantitatives précises.",
+research:"Il réalise des expériences de combustion dans des systèmes contrôlés et mesure les masses des substances avant et après réaction.",
+discovery:"Il contribue à établir la loi de conservation de la masse et explique la combustion par la combinaison avec l'oxygène, contre l'ancienne théorie du phlogistique.",
+conclusion:"Au cours d'une réaction chimique, la matière se transforme mais la masse totale se conserve dans un système fermé.",
+impact:"Il participe à la création de la nomenclature chimique moderne et transforme la chimie en science quantitative.",
+limit:"La conservation de la masse s'applique aux réactions chimiques ordinaires ; en physique nucléaire, il faut considérer l'équivalence entre masse et énergie."
+},
+{
+name:"Dmitri Mendeleïev",dates:"1834–1907 · Russie",
+field:"Classification des éléments",
+hypothesis:"Les propriétés des éléments chimiques présentent une périodicité lorsqu'on les classe selon leur masse atomique.",
+research:"Il compare les propriétés connues des éléments et recherche une organisation capable de faire apparaître des régularités.",
+discovery:"En 1869, il publie une forme du tableau périodique et laisse des cases libres pour des éléments encore inconnus.",
+conclusion:"La classification périodique permet d'anticiper les propriétés de certains éléments avant leur découverte.",
+impact:"Son travail constitue une étape majeure de l'organisation de la chimie moderne.",
+limit:"Le tableau moderne est organisé selon le numéro atomique, notion qui sera établie plus tard."
+}
+],
+
+"Biologie":[
+{
+name:"Charles Darwin",dates:"1809–1882 · Angleterre",
+field:"Évolution biologique",
+hypothesis:"Les espèces changent au fil des générations et la sélection naturelle peut expliquer l'adaptation et la diversification du vivant.",
+research:"Il observe la diversité des organismes, notamment lors du voyage du Beagle, compare les espèces et étudie les variations et les fossiles.",
+discovery:"En 1859, il publie L'Origine des espèces et expose une théorie de l'évolution par sélection naturelle.",
+conclusion:"Les populations évoluent lorsque certaines variations héréditaires favorisent la reproduction dans un environnement donné.",
+impact:"La sélection naturelle devient un mécanisme central de la biologie évolutive moderne.",
+limit:"Darwin ne connaissait pas les mécanismes génétiques de l'hérédité, qui seront intégrés à la théorie évolutive au XXe siècle."
+},
+{
+name:"Gregor Mendel",dates:"1822–1884 · Empire d'Autriche",
+field:"Génétique",
+hypothesis:"Certains caractères héréditaires se transmettent selon des régularités observables d'une génération à l'autre.",
+research:"Il réalise des croisements contrôlés de plants de pois et observe la transmission de plusieurs caractères sur différentes générations.",
+discovery:"Ses expériences mettent en évidence des régularités de transmission, dont la ségrégation des facteurs héréditaires.",
+conclusion:"L'hérédité peut être étudiée à travers des unités distinctes transmises des parents aux descendants.",
+impact:"Ses travaux deviennent l'une des bases de la génétique classique.",
+limit:"Les caractères réels peuvent aussi dépendre de nombreux gènes, de leur interaction et de l'environnement."
+},
+{
+name:"Louis Pasteur",dates:"1822–1895 · France",
+field:"Microbiologie",
+hypothesis:"Des micro-organismes présents dans l'environnement sont responsables de certaines fermentations et contaminations.",
+research:"Il étudie les fermentations, conçoit des expériences avec des flacons à col de cygne et développe des méthodes de contrôle des micro-organismes.",
+discovery:"Il contribue à réfuter la génération spontanée dans les conditions testées, établit le rôle des micro-organismes dans certaines fermentations et développe la pasteurisation.",
+conclusion:"Les micro-organismes peuvent transformer les substances et certains sont responsables de maladies.",
+impact:"Ses recherches contribuent au développement de la microbiologie, de l'hygiène et de la vaccination.",
+limit:"La théorie microbienne a ensuite été précisée par de nombreux chercheurs et ne signifie pas que toutes les maladies sont infectieuses."
+}
+],
+
+"Mathématiques":[
+{
+name:"Euclide",dates:"Vers 300 av. J.-C. · Alexandrie",
+field:"Géométrie",
+hypothesis:"Les propriétés géométriques peuvent être organisées à partir de définitions, de postulats et de démonstrations logiques.",
+research:"Il rassemble et structure les connaissances géométriques de son époque dans un ouvrage appelé Les Éléments.",
+discovery:"Son œuvre établit une organisation axiomatique de la géométrie et présente de nombreuses démonstrations.",
+conclusion:"Un ensemble de résultats peut être construit de manière cohérente à partir d'un petit nombre de principes.",
+impact:"La géométrie euclidienne influence les mathématiques et l'enseignement pendant plus de deux millénaires.",
+limit:"D'autres géométries, dites non euclidiennes, seront développées bien plus tard."
+},
+{
+name:"Carl Friedrich Gauss",dates:"1777–1855 · Allemagne",
+field:"Théorie des nombres et mathématiques",
+hypothesis:"Les nombres, les formes et les phénomènes physiques peuvent révéler des structures mathématiques profondes.",
+research:"Il travaille sur les nombres premiers, les congruences, la géométrie, les probabilités et l'astronomie.",
+discovery:"Il développe des résultats fondamentaux en théorie des nombres et contribue aux méthodes de calcul des orbites astronomiques.",
+conclusion:"Les structures mathématiques permettent de résoudre des problèmes très différents à partir de principes communs.",
+impact:"Il influence profondément l'algèbre, la géométrie, la statistique et les sciences physiques.",
+limit:"Ses travaux couvrent de nombreux domaines ; ils ne se résument pas à une découverte unique."
+},
+{
+name:"Évariste Galois",dates:"1811–1832 · France",
+field:"Algèbre",
+hypothesis:"La possibilité de résoudre certaines équations polynomiales dépend de la structure des relations entre leurs racines.",
+research:"Il étudie les équations algébriques et les transformations qui conservent les relations entre leurs solutions.",
+discovery:"Il développe les idées à l'origine de la théorie de Galois et du lien entre groupes et équations.",
+conclusion:"Les symétries d'un problème mathématique peuvent révéler si une équation est résoluble par radicaux.",
+impact:"Ses idées deviennent fondamentales pour l'algèbre abstraite moderne.",
+limit:"La théorie complète sera développée et clarifiée après sa mort par d'autres mathématiciens."
+}
+],
+
+"Astronomie":[
+{
+name:"Nicolas Copernic",dates:"1473–1543 · Pologne",
+field:"Astronomie",
+hypothesis:"La Terre n'est pas immobile au centre du système planétaire ; elle tourne sur elle-même et autour du Soleil.",
+research:"Il étudie les observations astronomiques et construit un modèle mathématique héliocentrique.",
+discovery:"En 1543, il publie un modèle dans lequel les planètes, dont la Terre, orbitent autour du Soleil.",
+conclusion:"Un modèle héliocentrique permet d'organiser autrement les mouvements apparents des planètes.",
+impact:"Son travail contribue à la révolution scientifique qui transformera l'astronomie.",
+limit:"Son modèle conservait des mouvements circulaires et n'était pas aussi précis que les modèles elliptiques de Kepler."
+},
+{
+name:"Johannes Kepler",dates:"1571–1630 · Saint-Empire",
+field:"Mécanique céleste",
+hypothesis:"Les orbites des planètes ne sont pas nécessairement des cercles parfaits ; leurs mouvements suivent des relations mathématiques précises.",
+research:"Il analyse les observations très précises de Tycho Brahe, notamment celles de Mars.",
+discovery:"Il établit trois lois décrivant les orbites elliptiques, les aires balayées et les périodes orbitales.",
+conclusion:"Les mouvements planétaires obéissent à des régularités mathématiques qui peuvent être testées par l'observation.",
+impact:"Ses lois deviennent essentielles à la mécanique céleste et préparent les travaux de Newton.",
+limit:"Les lois de Kepler décrivent les orbites dans une approximation à deux corps ; les interactions multiples demandent des modèles plus complexes."
+},
+{
+name:"Edwin Hubble",dates:"1889–1953 · États-Unis",
+field:"Astronomie extragalactique",
+hypothesis:"Les nébuleuses observées dans le ciel peuvent être des galaxies distinctes situées bien au-delà de la Voie lactée.",
+research:"Il utilise le télescope Hooker et étudie des étoiles variables dans la galaxie d'Andromède.",
+discovery:"Ses observations montrent qu'Andromède se trouve hors de la Voie lactée. Il contribue ensuite à établir la relation entre distance et vitesse d'éloignement des galaxies.",
+conclusion:"L'Univers contient de nombreuses galaxies et son expansion est soutenue par les observations.",
+impact:"Ses travaux transforment la cosmologie moderne.",
+limit:"La relation distance-vitesse est aujourd'hui appelée loi de Hubble-Lemaître, reconnaissant les contributions antérieures de Georges Lemaître."
+}
+],
+
+"Galaxies":[
+{
+name:"Edwin Hubble",dates:"1889–1953 · États-Unis",
+field:"Classification des galaxies et cosmologie",
+hypothesis:"Les objets diffus observés dans le ciel peuvent être des systèmes stellaires indépendants de notre galaxie.",
+research:"Il étudie les étoiles variables céphéides et mesure les distances de nébuleuses grâce aux observations télescopiques.",
+discovery:"Il établit la nature extragalactique d'Andromède et propose une classification des galaxies selon leur apparence.",
+conclusion:"La Voie lactée n'est qu'une galaxie parmi une population immense de galaxies.",
+impact:"Ses recherches ouvrent la voie à l'astronomie extragalactique moderne.",
+limit:"Sa classification morphologique ne décrit pas à elle seule la formation et l'évolution des galaxies."
+},
+{
+name:"Vera Rubin",dates:"1928–2016 · États-Unis",
+field:"Dynamique des galaxies",
+hypothesis:"La distribution de matière dans les galaxies pourrait être différente de celle déduite de leur seule lumière visible.",
+research:"Elle mesure les vitesses orbitales des étoiles et du gaz dans différentes régions de galaxies spirales.",
+discovery:"Elle observe que les vitesses de rotation restent élevées loin du centre galactique, résultat difficile à expliquer avec la seule matière lumineuse.",
+conclusion:"Les observations soutiennent fortement l'existence d'une grande quantité de matière noire autour des galaxies.",
+impact:"Ses recherches deviennent un élément majeur du dossier observationnel en faveur de la matière noire.",
+limit:"La nature physique de la matière noire reste inconnue."
+}
+],
+
+"Trous noirs":[
+{
+name:"Karl Schwarzschild",dates:"1873–1916 · Allemagne",
+field:"Relativité générale",
+hypothesis:"Les équations de la relativité générale peuvent décrire le champ gravitationnel d'un objet sphérique.",
+research:"En 1916, il trouve une solution exacte aux équations d'Einstein pour une masse sphérique sans rotation.",
+discovery:"Sa solution contient une échelle aujourd'hui associée au rayon de Schwarzschild et à l'horizon d'un trou noir non rotatif.",
+conclusion:"La théorie de la gravitation permet mathématiquement des configurations où une région devient inaccessible aux signaux venant de l'intérieur.",
+impact:"Sa solution est un fondement théorique de l'étude des trous noirs.",
+limit:"Le modèle initial est idéalement symétrique et ne décrit pas toutes les situations astrophysiques réelles."
+},
+{
+name:"Subrahmanyan Chandrasekhar",dates:"1910–1995 · Inde et États-Unis",
+field:"Astrophysique stellaire",
+hypothesis:"La physique quantique et la relativité imposent une limite à la masse que peut soutenir une naine blanche.",
+research:"Il étudie la structure des étoiles denses et la pression exercée par les électrons dégénérés.",
+discovery:"Il établit la limite de Chandrasekhar, proche de 1,4 masse solaire selon les hypothèses du modèle.",
+conclusion:"Au-delà de cette limite, une naine blanche ne peut plus rester stable sous sa propre gravitation dans le modèle considéré.",
+impact:"Ses travaux sont essentiels à la compréhension de l'évolution des étoiles et de la formation de certains objets compacts.",
+limit:"L'évolution finale dépend aussi de la composition, de la rotation et de l'environnement de l'étoile."
+},
+{
+name:"Stephen Hawking",dates:"1942–2018 · Royaume-Uni",
+field:"Cosmologie et physique des trous noirs",
+hypothesis:"Les effets de la mécanique quantique peuvent modifier notre compréhension classique des horizons des trous noirs.",
+research:"Il étudie les propriétés mathématiques des trous noirs et les champs quantiques dans un espace-temps courbe.",
+discovery:"Il montre théoriquement que les trous noirs peuvent émettre un rayonnement thermique, aujourd'hui appelé rayonnement de Hawking.",
+conclusion:"Les trous noirs ne sont pas nécessairement entièrement noirs lorsqu'on tient compte des effets quantiques.",
+impact:"Ses travaux relient gravitation, thermodynamique et physique quantique.",
+limit:"Le rayonnement de Hawking n'a pas encore été détecté directement pour un trou noir astrophysique."
+}
+],
+
+"Étoiles":[
+{
+name:"Cecilia Payne-Gaposchkin",dates:"1900–1979 · Royaume-Uni et États-Unis",
+field:"Astrophysique stellaire",
+hypothesis:"La composition chimique des étoiles peut être déduite de l'analyse de leurs spectres lumineux.",
+research:"Elle étudie les spectres stellaires et applique les connaissances de la physique atomique à l'interprétation des raies spectrales.",
+discovery:"Sa thèse de 1925 montre que l'hydrogène et l'hélium sont extrêmement abondants dans les étoiles.",
+conclusion:"La composition des étoiles est très différente de celle que l'on aurait pu déduire de simples analogies avec la Terre.",
+impact:"Son travail devient fondamental pour l'astrophysique et la compréhension des étoiles.",
+limit:"L'interprétation des abondances stellaires a été affinée par la suite grâce à de meilleures données et à de nouveaux modèles."
+},
+{
+name:"Hans Bethe",dates:"1906–2005 · Allemagne et États-Unis",
+field:"Physique nucléaire et étoiles",
+hypothesis:"L'énergie des étoiles provient de réactions nucléaires capables de transformer des noyaux légers en noyaux plus lourds.",
+research:"Il développe des modèles théoriques de réactions nucléaires et étudie les mécanismes énergétiques du Soleil et des étoiles massives.",
+discovery:"Il décrit notamment le cycle carbone-azote-oxygène, qui contribue à la production d'énergie dans certaines étoiles.",
+conclusion:"La fusion nucléaire explique l'énergie rayonnée pendant une grande partie de la vie des étoiles.",
+impact:"Ses travaux permettent de mieux comprendre l'évolution et l'équilibre énergétique des étoiles.",
+limit:"Les mécanismes dominants varient selon la masse, la température et le stade d'évolution de l'étoile."
+}
+],
+
+"Big Bang":[
+{
+name:"Georges Lemaître",dates:"1894–1966 · Belgique",
+field:"Cosmologie",
+hypothesis:"L'Univers pourrait être en expansion et avoir évolué depuis un état initial beaucoup plus dense.",
+research:"Il utilise les équations de la relativité générale pour étudier des modèles cosmologiques dynamiques.",
+discovery:"En 1927, il propose un modèle d'Univers en expansion et établit une relation entre distance et vitesse d'éloignement des galaxies.",
+conclusion:"L'Univers n'est pas nécessairement statique ; son histoire peut être décrite comme une évolution cosmique.",
+impact:"Il est l'un des principaux fondateurs théoriques de la cosmologie moderne.",
+limit:"Le modèle du Big Bang actuel repose aussi sur des observations et des développements scientifiques postérieurs."
+},
+{
+name:"Arno Penzias et Robert Wilson",dates:"1933–2024 et 1936– · États-Unis",
+field:"Cosmologie observationnelle",
+hypothesis:"Un signal radio uniforme provenant de toutes les directions pourrait correspondre à un rayonnement cosmologique ancien.",
+research:"Ils étudient un excès de bruit radio persistant avec une antenne de télécommunication particulièrement sensible.",
+discovery:"En 1965, ils identifient un rayonnement micro-onde qui sera reconnu comme le fond diffus cosmologique.",
+conclusion:"L'Univers conserve la trace d'une époque ancienne où le rayonnement et la matière étaient fortement couplés.",
+impact:"Cette découverte devient une preuve observationnelle majeure en faveur du modèle du Big Bang.",
+limit:"Le fond diffus cosmologique ne représente pas l'instant initial lui-même, mais une époque beaucoup plus tardive de l'histoire de l'Univers."
+}
+],
+
+"Conscience":[
+{
+name:"René Descartes",dates:"1596–1650 · France",
+field:"Philosophie de l'esprit",
+hypothesis:"La pensée constitue une certitude fondamentale à partir de laquelle il est possible d'examiner la connaissance.",
+research:"Il développe une méthode de doute systématique et distingue la pensée de l'étendue matérielle dans sa philosophie.",
+discovery:"Il formule le célèbre principe du cogito : l'existence du sujet pensant se révèle dans l'acte même de penser.",
+conclusion:"La conscience de penser constitue pour lui un point de départ certain de la connaissance.",
+impact:"Sa philosophie influence profondément les débats modernes sur l'esprit, le corps et la connaissance.",
+limit:"Le dualisme cartésien soulève encore des difficultés, notamment celle de comprendre les relations entre esprit et corps."
+},
+{
+name:"William James",dates:"1842–1910 · États-Unis",
+field:"Psychologie et philosophie",
+hypothesis:"La conscience doit être étudiée comme une expérience continue et dynamique plutôt que comme une collection d'éléments isolés.",
+research:"Il observe les expériences psychologiques et développe une approche fonctionnelle de la conscience.",
+discovery:"Il popularise l'idée du flux de conscience, soulignant la continuité et le caractère personnel de l'expérience mentale.",
+conclusion:"La conscience est un processus changeant qui participe à l'adaptation de l'individu à son environnement.",
+impact:"Ses travaux influencent la psychologie, la philosophie et les sciences cognitives.",
+limit:"La description phénoménologique de la conscience ne suffit pas à expliquer tous les mécanismes neuronaux."
+}
+],
+
+"Éthique":[
+{
+name:"Aristote",dates:"384–322 av. J.-C. · Grèce",
+field:"Philosophie morale",
+hypothesis:"Une vie bonne repose sur le développement des vertus et la recherche d'un équilibre adapté aux situations.",
+research:"Il analyse les habitudes, les choix, les vertus et les formes de vie humaine dans ses travaux philosophiques.",
+discovery:"Il développe une éthique de la vertu dans laquelle le caractère se forme par la pratique et l'habitude.",
+conclusion:"La sagesse pratique aide à choisir une conduite équilibrée en tenant compte des circonstances.",
+impact:"Son éthique influence durablement la philosophie morale occidentale.",
+limit:"Ses conceptions sociales et politiques appartiennent à leur contexte historique et sont discutées aujourd'hui."
+},
+{
+name:"Immanuel Kant",dates:"1724–1804 · Prusse",
+field:"Philosophie morale",
+hypothesis:"La moralité doit reposer sur des principes rationnels qui peuvent être valables pour tous.",
+research:"Il examine les conditions du devoir moral et la manière dont la raison peut guider l'action.",
+discovery:"Il formule l'impératif catégorique, notamment l'exigence d'agir selon des principes que l'on pourrait vouloir universels.",
+conclusion:"La valeur morale d'une action ne dépend pas seulement de ses conséquences, mais aussi de la règle et de l'intention qui la guident.",
+impact:"Sa philosophie devient une référence majeure des débats sur les droits, le devoir et la dignité humaine.",
+limit:"L'approche kantienne est parfois critiquée pour la difficulté d'appliquer des règles universelles à des situations complexes."
+}
+],
+
+"Liberté":[
+{
+name:"Jean-Paul Sartre",dates:"1905–1980 · France",
+field:"Existentialisme",
+hypothesis:"L'être humain se construit à travers ses choix et ne possède pas une essence entièrement déterminée à l'avance.",
+research:"Il développe une philosophie de l'existence, de la responsabilité et des relations entre conscience et monde.",
+discovery:"Il défend l'idée que l'existence précède l'essence pour l'être humain.",
+conclusion:"Les choix contribuent à construire l'identité et engagent une responsabilité personnelle.",
+impact:"Ses idées influencent la philosophie, la littérature et les débats sur la liberté.",
+limit:"La liberté individuelle est aussi discutée à la lumière des contraintes sociales, économiques, historiques et matérielles."
+}
+],
+
+"Vérité":[
+{
+name:"Platon",dates:"Vers 427–347 av. J.-C. · Grèce",
+field:"Philosophie de la connaissance",
+hypothesis:"Les apparences sensibles ne suffisent pas toujours à atteindre une connaissance stable et véritable.",
+research:"Il développe des dialogues philosophiques où il examine la connaissance, l'opinion et les formes intelligibles.",
+discovery:"L'allégorie de la caverne illustre la différence entre les apparences et la recherche d'une compréhension plus profonde.",
+conclusion:"La connaissance exige un examen critique des croyances et un effort de raisonnement.",
+impact:"Sa philosophie influence profondément la métaphysique et l'épistémologie.",
+limit:"Sa théorie des formes est une position philosophique discutée et non un résultat expérimental."
+}
+],
+
+"Intelligence artificielle":[
+{
+name:"Alan Turing",dates:"1912–1954 · Royaume-Uni",
+field:"Informatique théorique et intelligence artificielle",
+hypothesis:"Il est possible de définir mathématiquement des machines capables d'effectuer des calculs selon des règles.",
+research:"Il formalise le concept de machine abstraite et étudie les limites du calcul. Il propose ensuite une réflexion sur les machines et l'intelligence.",
+discovery:"La machine de Turing devient un modèle fondamental du calcul. Son article de 1950 propose le célèbre test d'imitation.",
+conclusion:"Le calcul peut être formalisé et certaines capacités intellectuelles peuvent être étudiées à travers le comportement d'une machine.",
+impact:"Ses travaux sont à la base de l'informatique théorique et influencent le développement de l'intelligence artificielle.",
+limit:"Le test de Turing évalue un comportement conversationnel, pas la conscience ou la compréhension réelle."
+},
+{
+name:"John McCarthy",dates:"1927–2011 · États-Unis",
+field:"Intelligence artificielle",
+hypothesis:"Des aspects de l'intelligence peuvent être décrits avec suffisamment de précision pour être simulés par des machines.",
+research:"Il participe à la réunion de Dartmouth en 1956 et développe le langage de programmation Lisp.",
+discovery:"Il contribue à établir l'intelligence artificielle comme domaine de recherche scientifique et informatique.",
+conclusion:"Le raisonnement, la représentation des connaissances et la résolution de problèmes peuvent être étudiés informatiquement.",
+impact:"Il joue un rôle fondateur dans la recherche en intelligence artificielle.",
+limit:"La simulation de certaines capacités intellectuelles ne signifie pas que les machines possèdent une expérience consciente."
+},
+{
+name:"Geoffrey Hinton",dates:"1947– · Royaume-Uni et Canada",
+field:"Réseaux neuronaux et apprentissage profond",
+hypothesis:"Des réseaux de neurones artificiels organisés en plusieurs couches peuvent apprendre des représentations complexes à partir de données.",
+research:"Il travaille sur l'apprentissage distribué, la rétropropagation et les réseaux neuronaux profonds.",
+discovery:"Ses travaux contribuent au renouveau de l'apprentissage profond et à l'amélioration de la reconnaissance des formes.",
+conclusion:"Des systèmes artificiels peuvent apprendre des structures complexes à partir d'exemples et d'ajustements successifs.",
+impact:"Ses recherches influencent fortement les systèmes modernes de reconnaissance d'images, de langage et de traitement des données.",
+limit:"Les réseaux neuronaux peuvent produire des erreurs, reproduire des biais et manquer de fiabilité dans des contextes nouveaux."
+}
+],
+
+"Robotique":[
+{
+name:"Joseph Engelberger",dates:"1925–2015 · États-Unis",
+field:"Robotique industrielle",
+hypothesis:"Des machines programmables peuvent effectuer certaines tâches industrielles répétitives avec régularité.",
+research:"Il travaille avec George Devol à la commercialisation de robots industriels.",
+discovery:"Unimate devient l'un des premiers robots industriels utilisés dans une chaîne de production.",
+conclusion:"La robotique peut transformer les méthodes de fabrication et certaines opérations industrielles.",
+impact:"Il contribue au développement de la robotique industrielle moderne.",
+limit:"Les robots industriels restent dépendants de leur programmation, de leur environnement et de systèmes de sécurité adaptés."
+},
+{
+name:"Rodney Brooks",dates:"1954– · Australie et États-Unis",
+field:"Robotique autonome",
+hypothesis:"Des comportements intelligents peuvent émerger d'interactions simples entre un robot et son environnement.",
+research:"Il développe des architectures de contrôle réactives et étudie la robotique inspirée du comportement animal.",
+discovery:"Ses travaux contribuent à une approche de la robotique fondée sur l'interaction directe avec l'environnement.",
+conclusion:"Un robot peut accomplir certaines tâches sans disposer d'une représentation complète et complexe du monde.",
+impact:"Ses recherches influencent la robotique autonome et les robots mobiles.",
+limit:"Ces architectures ne résolvent pas à elles seules les problèmes généraux de compréhension et de planification."
+}
+],
+
+"Informatique":[
+{
+name:"Ada Lovelace",dates:"1815–1852 · Royaume-Uni",
+field:"Histoire de l'informatique",
+hypothesis:"Une machine de calcul pourrait manipuler des symboles selon des règles et aller au-delà du simple calcul numérique.",
+research:"Elle étudie la machine analytique imaginée par Charles Babbage et rédige des notes détaillées sur son fonctionnement possible.",
+discovery:"Ses notes contiennent un algorithme destiné à être exécuté par la machine analytique, souvent considéré comme un programme pionnier.",
+conclusion:"Une machine programmable pourrait manipuler différents types de symboles si ceux-ci sont représentés de manière appropriée.",
+impact:"Elle est devenue une figure majeure de l'histoire de l'informatique.",
+limit:"La machine analytique de Babbage n'a pas été achevée de son vivant."
+},
+{
+name:"Tim Berners-Lee",dates:"1955– · Royaume-Uni",
+field:"Web et informatique",
+hypothesis:"Un système de documents reliés par des liens hypertextes pourrait faciliter le partage d'informations entre chercheurs.",
+research:"Au CERN, il conçoit un système reposant sur des adresses, un protocole de communication et un langage de documents.",
+discovery:"Il crée les fondements du World Wide Web : HTML, HTTP et URL.",
+conclusion:"Des documents accessibles par réseau peuvent être reliés et consultés à partir de différents ordinateurs.",
+impact:"Le Web transforme les communications, l'éducation, la recherche et l'accès à l'information.",
+limit:"Le Web est un service utilisant Internet ; il ne doit pas être confondu avec l'ensemble du réseau Internet."
+}
+],
+
+"Océans":[
+{
+name:"Jacques-Yves Cousteau",dates:"1910–1997 · France",
+field:"Océanographie et exploration sous-marine",
+hypothesis:"Des équipements adaptés peuvent permettre aux humains d'explorer plus librement les milieux sous-marins.",
+research:"Il participe au développement de dispositifs de plongée autonomes et réalise de nombreuses explorations documentées.",
+discovery:"Ses expéditions contribuent à faire connaître les écosystèmes marins et les possibilités de l'exploration sous-marine.",
+conclusion:"L'exploration directe permet d'observer des milieux marins jusque-là peu accessibles.",
+impact:"Il joue un rôle important dans la vulgarisation de l'océanographie et la sensibilisation à la protection des océans.",
+limit:"Ses documentaires sont des témoignages de terrain, pas à eux seuls des études scientifiques exhaustives."
+},
+{
+name:"Sylvia Earle",dates:"1935– · États-Unis",
+field:"Biologie marine",
+hypothesis:"La compréhension des océans nécessite des observations directes et une protection des écosystèmes profonds.",
+research:"Elle étudie les plantes marines, les algues et les écosystèmes océaniques, tout en développant l'exploration sous-marine.",
+discovery:"Ses recherches et ses expéditions contribuent à approfondir les connaissances sur la biodiversité marine.",
+conclusion:"Les océans sont des systèmes complexes dont la santé est essentielle au fonctionnement de la planète.",
+impact:"Elle contribue à la recherche marine et à la sensibilisation internationale à la conservation des océans.",
+limit:"La protection marine nécessite également des données, des politiques publiques et des actions collectives."
+}
+],
+
+"Climat":[
+{
+name:"Svante Arrhenius",dates:"1859–1927 · Suède",
+field:"Chimie physique et climat",
+hypothesis:"Une variation de la concentration de dioxyde de carbone dans l'atmosphère peut modifier la température terrestre.",
+research:"Il réalise des calculs sur l'absorption du rayonnement infrarouge par l'atmosphère et estime l'effet de variations du CO₂.",
+discovery:"En 1896, il publie des calculs pionniers sur l'influence du dioxyde de carbone sur le climat.",
+conclusion:"Les changements de concentration de certains gaz atmosphériques peuvent modifier l'équilibre thermique de la Terre.",
+impact:"Son travail constitue une étape importante de l'histoire de la science du climat.",
+limit:"Ses estimations reposaient sur des données et des modèles moins complets que ceux utilisés aujourd'hui."
+},
+{
+name:"Charles David Keeling",dates:"1928–2005 · États-Unis",
+field:"Chimie atmosphérique",
+hypothesis:"La concentration de dioxyde de carbone dans l'atmosphère peut être mesurée avec assez de précision pour suivre ses variations.",
+research:"Il met en place des mesures systématiques du CO₂ atmosphérique, notamment à Mauna Loa à partir de 1958.",
+discovery:"La courbe de Keeling révèle une augmentation durable du CO₂ atmosphérique accompagnée de variations saisonnières.",
+conclusion:"La concentration atmosphérique de dioxyde de carbone augmente sur le long terme.",
+impact:"Ses mesures deviennent une référence majeure pour l'étude du changement climatique.",
+limit:"Une mesure isolée ne suffit pas à décrire le climat entier ; elle doit être intégrée à de nombreuses observations."
+}
+],
+
+"Écosystèmes":[
+{
+name:"Alexander von Humboldt",dates:"1769–1859 · Prusse",
+field:"Géographie et sciences naturelles",
+hypothesis:"Les êtres vivants, le climat, le relief et les milieux naturels sont liés dans de grands systèmes d'interactions.",
+research:"Il mène des expéditions, mesure les températures, étudie les altitudes et compare la distribution des espèces.",
+discovery:"Il contribue à une vision intégrée des milieux naturels et à la représentation des zones de végétation selon l'altitude.",
+conclusion:"La nature doit être étudiée comme un ensemble de relations plutôt que comme une collection d'éléments indépendants.",
+impact:"Il influence la géographie physique, l'écologie et les sciences de l'environnement.",
+limit:"L'écologie moderne dispose aujourd'hui de méthodes quantitatives et de connaissances qui n'existaient pas à son époque."
+},
+{
+name:"Rachel Carson",dates:"1907–1964 · États-Unis",
+field:"Biologie marine et environnement",
+hypothesis:"Certains pesticides peuvent produire des effets écologiques dépassant largement les organismes directement ciblés.",
+research:"Elle rassemble des données scientifiques sur les pesticides et leurs effets sur les organismes et les chaînes alimentaires.",
+discovery:"Son livre Printemps silencieux, publié en 1962, expose les risques écologiques associés à l'usage de certains pesticides.",
+conclusion:"Les produits chimiques doivent être évalués en tenant compte de leurs effets à long terme sur les écosystèmes.",
+impact:"Son travail contribue à l'essor du mouvement environnemental moderne.",
+limit:"Les effets de chaque substance doivent être évalués individuellement, selon les doses, les expositions et les milieux concernés."
+}
+],
+
+"Peinture":[
+{
+name:"Léonard de Vinci",dates:"1452–1519 · Italie",
+field:"Peinture et étude scientifique",
+hypothesis:"L'observation attentive de la nature et de l'anatomie peut enrichir la représentation artistique.",
+research:"Il étudie les proportions, les muscles, les mouvements, la lumière, les paysages et les mécanismes naturels.",
+discovery:"Il développe des techniques picturales comme le sfumato et produit des études approfondies du corps humain.",
+conclusion:"L'art peut s'appuyer sur l'observation scientifique pour représenter le monde avec davantage de nuance.",
+impact:"Son œuvre devient un symbole de la Renaissance et du rapprochement entre art et connaissance.",
+limit:"Ses carnets contiennent aussi des projets et des hypothèses qui n'ont pas tous été réalisés ou validés."
+},
+{
+name:"Pablo Picasso",dates:"1881–1973 · Espagne et France",
+field:"Peinture moderne",
+hypothesis:"Une représentation artistique peut montrer plusieurs points de vue d'un même objet plutôt qu'une seule perspective.",
+research:"Il expérimente différentes formes de représentation et participe au développement du cubisme avec Georges Braque.",
+discovery:"Le cubisme transforme la représentation des objets en décomposant les formes et en multipliant les perspectives.",
+conclusion:"L'image artistique n'est pas obligée de reproduire fidèlement une perception unique du réel.",
+impact:"Ses innovations influencent profondément l'art moderne.",
+limit:"Le cubisme est un mouvement collectif et ses évolutions ne se résument pas à un seul artiste."
+}
+],
+
+"Architecture":[
+{
+name:"Vitruve",dates:"Ier siècle av. J.-C. · Rome antique",
+field:"Théorie architecturale",
+hypothesis:"Une architecture réussie doit associer solidité, utilité et beauté.",
+research:"Il rassemble des principes de construction, des connaissances techniques et des réflexions sur les proportions dans son traité De architectura.",
+discovery:"Son ouvrage transmet une synthèse importante des conceptions architecturales romaines.",
+conclusion:"La conception d'un bâtiment doit prendre en compte sa stabilité, sa fonction et sa qualité esthétique.",
+impact:"Son traité influence les architectes de la Renaissance et les théories architecturales ultérieures.",
+limit:"Ses principes sont historiques et doivent être complétés par les connaissances techniques contemporaines."
+}
+],
+
+"Littérature":[
+{
+name:"Victor Hugo",dates:"1802–1885 · France",
+field:"Littérature et engagement social",
+hypothesis:"La littérature peut éclairer les injustices et contribuer au débat sur la société.",
+research:"Il développe une œuvre poétique, théâtrale et romanesque qui aborde l'histoire, la politique et la condition humaine.",
+discovery:"Ses romans, notamment Les Misérables, donnent une place centrale aux questions de pauvreté, de justice et de dignité.",
+conclusion:"La création littéraire peut devenir un moyen puissant d'interroger les institutions et les valeurs d'une société.",
+impact:"Son œuvre influence durablement la littérature française et internationale.",
+limit:"Une œuvre littéraire est une création artistique et ne doit pas être confondue avec une étude historique ou sociologique."
+}
+],
+
+"Antiquité":[
+{
+name:"Hérodote",dates:"Vers 484–425 av. J.-C. · Grèce",
+field:"Histoire",
+hypothesis:"Les événements humains peuvent être conservés et compris en recueillant des récits, des témoignages et des informations sur les peuples.",
+research:"Il voyage, interroge des informateurs et compare des traditions dans ses recherches sur les guerres médiques et les sociétés anciennes.",
+discovery:"Ses Histoires constituent une œuvre majeure de l'historiographie grecque.",
+conclusion:"L'étude du passé exige de recueillir et de confronter des récits, tout en tenant compte de leurs différences.",
+impact:"Il est traditionnellement considéré comme l'un des fondateurs de l'histoire comme démarche d'enquête.",
+limit:"Ses récits mélangent parfois témoignages, traditions et explications qui doivent être examinés de manière critique."
+},
+{
+name:"Thucydide",dates:"Vers 460–400 av. J.-C. · Grèce",
+field:"Histoire politique et militaire",
+hypothesis:"L'étude des événements politiques doit reposer sur la critique des témoignages et l'analyse des causes humaines.",
+research:"Il recueille des informations sur la guerre du Péloponnèse et compare les récits des participants.",
+discovery:"Il propose une méthode historique attentive aux causes, aux décisions politiques et aux intérêts des acteurs.",
+conclusion:"Les événements historiques peuvent être analysés à partir de facteurs humains et politiques plutôt que par de simples explications mythiques.",
+impact:"Son œuvre influence durablement l'historiographie et l'analyse politique.",
+limit:"Son récit reflète aussi les choix, les limites et le contexte d'un auteur antique."
+}
+],
+
+"Renaissance":[
+{
+name:"Nicolas Copernic",dates:"1473–1543 · Pologne",
+field:"Astronomie et révolution scientifique",
+hypothesis:"Le Soleil occupe une position centrale dans l'organisation des mouvements planétaires du système.",
+research:"Il construit un modèle mathématique héliocentrique en comparant les mouvements observés des planètes.",
+discovery:"Il publie en 1543 De revolutionibus orbium coelestium.",
+conclusion:"Le mouvement apparent du ciel peut être interprété différemment si la Terre est elle-même en mouvement.",
+impact:"Son modèle ouvre une nouvelle étape dans la révolution astronomique.",
+limit:"Il conserve certaines hypothèses géométriques anciennes qui seront ensuite modifiées par Kepler."
+}
+],
+
+"Révolutions":[
+{
+name:"John Locke",dates:"1632–1704 · Angleterre",
+field:"Philosophie politique",
+hypothesis:"Le pouvoir politique doit être limité et protéger certains droits fondamentaux des individus.",
+research:"Il examine l'origine du pouvoir, le consentement des gouvernés et les relations entre gouvernement et société.",
+discovery:"Il développe une théorie du gouvernement fondée sur le consentement et le droit de résistance face à un pouvoir abusif.",
+conclusion:"L'autorité politique doit être justifiée et ne peut être considérée comme illimitée.",
+impact:"Ses idées influencent plusieurs traditions du libéralisme politique et les débats constitutionnels.",
+limit:"Ses théories ont été interprétées de diverses façons et ne décrivent pas à elles seules les révolutions modernes."
+}
+],
+
+"Montagnes":[
+{
+name:"Alfred Wegener",dates:"1880–1930 · Allemagne",
+field:"Géologie et climatologie",
+hypothesis:"Les continents actuels étaient autrefois réunis et se sont progressivement déplacés.",
+research:"Il compare les formes des continents, les fossiles, les roches et les indices climatiques anciens.",
+discovery:"Il défend la théorie de la dérive des continents, publiée notamment en 1915.",
+conclusion:"Les continents ont changé de position au cours des temps géologiques.",
+impact:"Ses idées contribuent à préparer la théorie moderne de la tectonique des plaques.",
+limit:"Wegener ne disposait pas d'un mécanisme physique convaincant pour expliquer le déplacement ; la tectonique des plaques sera développée plus tard."
+}
+],
+
+"Continents":[
+{
+name:"Alfred Wegener",dates:"1880–1930 · Allemagne",
+field:"Géologie",
+hypothesis:"Les continents ont pu former autrefois un supercontinent unique.",
+research:"Il compare les contours continentaux, les fossiles communs et les structures géologiques de régions aujourd'hui séparées.",
+discovery:"Il propose le concept de Pangée et la dérive des continents.",
+conclusion:"La répartition actuelle des continents est le résultat d'une longue évolution géologique.",
+impact:"Son hypothèse est un jalon essentiel dans l'histoire des sciences de la Terre.",
+limit:"La théorie complète du déplacement des plaques n'existait pas encore à son époque."
+}
+],
+
+"Climats":[
+{
+name:"Wladimir Köppen",dates:"1846–1940 · Russie et Allemagne",
+field:"Climatologie",
+hypothesis:"Les grandes zones climatiques peuvent être classées à partir des températures, des précipitations et de leur répartition saisonnière.",
+research:"Il compare les observations météorologiques et la distribution géographique de la végétation.",
+discovery:"Il développe une classification des climats fondée sur des critères quantitatifs.",
+conclusion:"Les climats présentent des régularités spatiales qui peuvent être organisées en catégories.",
+impact:"La classification de Köppen reste une référence en climatologie et en géographie.",
+limit:"Une classification simplifie nécessairement les transitions et les particularités locales."
+}
+],
+
+"Planètes":[
+{
+name:"Johannes Kepler",dates:"1571–1630 · Saint-Empire",
+field:"Astronomie planétaire",
+hypothesis:"Les planètes suivent des trajectoires elliptiques et non des cercles parfaits.",
+research:"Il exploite les observations de Tycho Brahe pour comprendre notamment le mouvement de Mars.",
+discovery:"Il formule trois lois mathématiques du mouvement planétaire.",
+conclusion:"Les orbites planétaires peuvent être décrites par des relations précises entre trajectoire, vitesse et période.",
+impact:"Ses lois permettent de calculer les mouvements planétaires et préparent la mécanique newtonienne.",
+limit:"Les perturbations gravitationnelles entre plusieurs corps demandent des calculs supplémentaires."
+}
+],
+
+"Moyen Âge":[
+{
+name:"Ibn al-Haytham",dates:"Vers 965–1040 · Monde islamique",
+field:"Optique et méthode scientifique",
+hypothesis:"La vision résulte de la lumière entrant dans l'œil plutôt que de rayons émis par l'œil vers les objets.",
+research:"Il étudie la lumière, la réflexion, la réfraction et la vision à travers des raisonnements et des expériences.",
+discovery:"Son Livre de l'optique propose une théorie de la vision et des analyses expérimentales de phénomènes lumineux.",
+conclusion:"La compréhension de la vision nécessite l'étude physique de la lumière et du fonctionnement de l'œil.",
+impact:"Ses travaux influencent l'histoire de l'optique et les méthodes d'étude expérimentale.",
+limit:"La science de la vision a considérablement progressé depuis ses travaux."
+}
+],
+
+"Existence":[
+{
+name:"Søren Kierkegaard",dates:"1813–1855 · Danemark",
+field:"Philosophie de l'existence",
+hypothesis:"L'existence humaine ne peut être comprise uniquement par des systèmes abstraits ; elle implique des choix personnels et des expériences vécues.",
+research:"Il écrit sur l'angoisse, le choix, la subjectivité et la responsabilité individuelle.",
+discovery:"Il contribue à faire de l'expérience personnelle et du choix des thèmes centraux de la philosophie de l'existence.",
+conclusion:"La réflexion sur la vie humaine doit prendre en compte l'engagement individuel et les décisions concrètes.",
+impact:"Ses écrits influencent l'existentialisme et la philosophie contemporaine.",
+limit:"Ses réflexions sont philosophiques et ne constituent pas une théorie scientifique du comportement humain."
+}
+]
+};
+
+/* ================================
+   CONTENUS PÉDAGOGIQUES
+================================ */
+
+const perspectives={
+Sciences:"La démarche scientifique commence par une observation, une question et une hypothèse. Les chercheurs conçoivent ensuite des expériences ou des méthodes d'analyse pour confronter leurs idées aux faits.",
+Univers:"La cosmologie étudie l'Univers à grande échelle. Elle associe observations astronomiques, physique théorique, mathématiques et simulations numériques.",
+Histoire:"Le travail historique repose sur la critique des sources, leur datation, leur comparaison et leur contextualisation. Un document doit être étudié en fonction de son auteur et de son époque.",
+Philosophie:"La philosophie définit les concepts, examine les arguments et recherche les présupposés d'une idée. Une thèse doit être confrontée à des objections.",
+Technologie:"Une innovation technologique implique la conception, les essais, l'amélioration et l'évaluation de ses conséquences humaines et environnementales.",
+Arts:"L'analyse artistique examine les matériaux, les techniques, la composition, le contexte de création et la réception des œuvres.",
+Nature:"L'étude de la nature combine observations de terrain, expériences, mesures et modèles pour comprendre les interactions entre organismes et milieux.",
+Géographie:"La géographie combine cartes, données statistiques, observations de terrain et analyses spatiales pour comprendre les territoires."
+};
+
+function generalFigures(domain,topic){
+return [{
+name:"Approfondissement historique",
+dates:"Démarche de recherche",
+field:"Méthodologie et connaissances",
+hypothesis:"Une connaissance solide se construit en formulant une question précise et en confrontant plusieurs sources ou observations.",
+research:"Pour étudier "+topic+", il faut rechercher des documents fiables, comparer les explications, identifier les méthodes utilisées et distinguer les faits établis des hypothèses.",
+discovery:"L'étude progressive permet de repérer les concepts essentiels, les découvertes historiques et les questions qui restent ouvertes.",
+conclusion:"Aucune connaissance spécialisée ne doit être acceptée sans examiner les preuves, les méthodes et les limites qui l'accompagnent.",
+impact:"Cette démarche développe l'esprit critique et permet de relier les connaissances de "+domain+" à d'autres disciplines.",
+limit:"Cette fiche est une méthode d'étude générale, et non la biographie d'un chercheur particulier."
+}];
+}
+
+/* ================================
+   CONNEXIONS ENTRE DOMAINES
+================================ */
+
+const connections={
+"Univers|Trous noirs":[["Sciences","Physique"],["Univers","Étoiles"],["Univers","Big Bang"],["Sciences","Astronomie"]],
+"Univers|Étoiles":[["Univers","Trous noirs"],["Sciences","Physique"],["Sciences","Astronomie"],["Univers","Galaxies"]],
+"Univers|Galaxies":[["Univers","Étoiles"],["Univers","Big Bang"],["Sciences","Astronomie"]],
+"Univers|Big Bang":[["Univers","Galaxies"],["Univers","Trous noirs"],["Sciences","Physique"]],
+"Sciences|Physique":[["Univers","Trous noirs"],["Univers","Étoiles"],["Sciences","Mathématiques"],["Technologie","Énergie"]],
+"Sciences|Astronomie":[["Univers","Planètes"],["Univers","Étoiles"],["Univers","Galaxies"],["Univers","Trous noirs"]],
+"Technologie|Intelligence artificielle":[["Sciences","Mathématiques"],["Technologie","Informatique"],["Technologie","Robotique"],["Philosophie","Conscience"]],
+"Nature|Océans":[["Nature","Écosystèmes"],["Nature","Climat"],["Géographie","Océans"],["Sciences","Biologie"]],
+"Nature|Climat":[["Nature","Océans"],["Nature","Forêts"],["Géographie","Climats"],["Sciences","Physique"]],
+"Sciences|Biologie":[["Nature","Écosystèmes"],["Nature","Animaux"],["Nature","Forêts"],["Sciences","Chimie"]],
+"Philosophie|Conscience":[["Technologie","Intelligence artificielle"],["Sciences","Biologie"],["Philosophie","Existence"],["Philosophie","Vérité"]],
+"Histoire|Antiquité":[["Arts","Architecture"],["Philosophie","Vérité"],["Géographie","Continents"]],
+"Arts|Peinture":[["Histoire","Renaissance"],["Histoire","Civilisations"],["Philosophie","Vérité"]],
+"Géographie|Continents":[["Géographie","Océans"],["Nature","Écosystèmes"],["Histoire","Civilisations"]],
+"Philosophie|Éthique":[["Philosophie","Liberté"],["Technologie","Intelligence artificielle"],["Histoire","Révolutions"]]
+};
+
+const explanations={
+"Univers|Trous noirs>Sciences|Physique":"La physique fournit les lois qui permettent de décrire les trous noirs. La relativité générale explique leur géométrie et leur gravitation.",
+"Univers|Trous noirs>Univers|Étoiles":"Certains trous noirs se forment à la fin de la vie d'étoiles très massives. L'évolution stellaire permet de comprendre leur formation.",
+"Univers|Étoiles>Sciences|Physique":"La physique explique la gravitation, la pression, la température et la fusion nucléaire qui gouvernent les étoiles.",
+"Univers|Étoiles>Sciences|Astronomie":"L'astronomie mesure la lumière des étoiles pour étudier leur température, leur composition, leur distance et leur évolution.",
+"Univers|Galaxies>Univers|Big Bang":"L'expansion de l'Univers et la formation des galaxies sont liées à l'évolution cosmique depuis les premiers âges de l'Univers.",
+"Sciences|Physique>Sciences|Mathématiques":"Les mathématiques permettent de formuler les lois physiques et de comparer leurs prédictions aux observations.",
+"Technologie|Intelligence artificielle>Sciences|Mathématiques":"Les systèmes d'intelligence artificielle utilisent notamment les probabilités, les statistiques, l'algèbre linéaire et l'optimisation.",
+"Technologie|Intelligence artificielle>Philosophie|Conscience":"L'intelligence artificielle pose des questions sur l'intelligence et la conscience. Effectuer une tâche ne prouve pas qu'un système possède une expérience subjective.",
+"Nature|Océans>Nature|Climat":"Les océans absorbent et redistribuent la chaleur, échangent du carbone avec l'atmosphère et influencent le climat.",
+"Nature|Océans>Sciences|Biologie":"La biologie marine étudie les organismes océaniques, leur diversité et leurs relations écologiques.",
+"Nature|Climat>Géographie|Climats":"La géographie compare les climats selon les régions et étudie les facteurs qui influencent leur répartition.",
+"Sciences|Biologie>Nature|Écosystèmes":"La biologie étudie les organismes, tandis que l'écologie examine leurs relations entre eux et avec leur environnement.",
+"Histoire|Antiquité>Arts|Architecture":"Les monuments antiques témoignent des techniques, des croyances, du pouvoir et de l'organisation des sociétés anciennes.",
+"Arts|Peinture>Histoire|Renaissance":"La peinture de la Renaissance s'inscrit dans un contexte de transformations techniques, intellectuelles et culturelles.",
+"Géographie|Continents>Nature|Écosystèmes":"La répartition des écosystèmes dépend du climat, du relief, des sols et de l'histoire naturelle des régions."
+};
+
+/* ================================
+   CHAPITRES
+================================ */
+
+const chapters={
+"Antiquité":[
+{title:"🏺 L'Égypte antique",subtitle:"Le Nil, les pharaons et les grandes constructions",paragraphs:[
+"La civilisation égyptienne se développe le long du Nil, fleuve essentiel à l'agriculture, aux transports et à l'organisation du territoire. Les crues périodiques permettent de fertiliser les terres cultivées.",
+"Le pharaon concentre une autorité politique et religieuse importante. L'administration s'appuie sur des scribes, des fonctionnaires, des prêtres, des artisans et des travailleurs agricoles.",
+"Les Égyptiens développent une écriture hiéroglyphique, des connaissances en géométrie pratique, des techniques médicales et une architecture monumentale.",
+"Les pyramides, les temples et les tombeaux témoignent de leur organisation sociale, de leurs croyances et de leur savoir-faire technique."
+],timeline:[["Vers 3100 av. J.-C.","Unification traditionnelle de la Haute et de la Basse-Égypte."],["Vers 2600–2500 av. J.-C.","Construction des grandes pyramides de Gizeh."],["Vers 1550 av. J.-C.","Début du Nouvel Empire."],["30 av. J.-C.","L'Égypte devient une province romaine."]],note:"Les dates anciennes sont approximatives et certaines chronologies varient selon les travaux historiques."},
+{title:"🏛️ La Grèce antique",subtitle:"Philosophie, sciences et cités",paragraphs:[
+"La Grèce antique est constituée de cités indépendantes, appelées poleis. Athènes, Sparte, Corinthe et Thèbes possèdent leurs propres institutions et traditions.",
+"À Athènes, une forme de démocratie se développe, mais elle reste réservée à une partie de la population. Les femmes, les esclaves et les étrangers résidents ne disposent pas des mêmes droits politiques que les citoyens.",
+"Socrate, Platon et Aristote développent des réflexions sur la connaissance, la politique et la morale. Les mathématiques, la médecine, le théâtre et l'architecture connaissent également des développements importants.",
+"Les échanges commerciaux et intellectuels contribuent à la diffusion des idées dans le monde méditerranéen."
+],timeline:[["Vers 800 av. J.-C.","Développement de nombreuses cités grecques."],["508–507 av. J.-C.","Réformes associées à Clisthène à Athènes."],["490–479 av. J.-C.","Guerres médiques."],["431–404 av. J.-C.","Guerre du Péloponnèse."],["336–323 av. J.-C.","Règne d'Alexandre le Grand."]],note:"La démocratie athénienne antique est très différente des démocraties contemporaines."},
+{title:"🏟️ Rome antique",subtitle:"De la cité à l'Empire",paragraphs:[
+"Rome se développe dans la péninsule italienne avant de devenir une puissance majeure du monde méditerranéen.",
+"Son histoire politique est traditionnellement divisée en royauté, République et Empire. La République s'appuie sur plusieurs institutions, notamment le Sénat et les assemblées.",
+"À partir d'Auguste, Rome devient un Empire étendu. Ses routes, ses villes, son droit, ses langues et ses techniques de construction exercent une influence durable.",
+"L'Empire romain d'Orient continue d'exister longtemps après la fin conventionnelle de l'Empire romain d'Occident."
+],timeline:[["753 av. J.-C.","Date traditionnelle de la fondation de Rome."],["509 av. J.-C.","Date traditionnelle du début de la République."],["27 av. J.-C.","Auguste devient le premier empereur romain."],["79 apr. J.-C.","Éruption du Vésuve."],["476 apr. J.-C.","Date conventionnelle de la fin de l'Empire romain d'Occident."]],note:"476 marque une transition politique en Occident, pas la disparition de toutes les structures romaines."},
+{title:"🏺 La Mésopotamie",subtitle:"Des villes, des lois et des écritures",paragraphs:[
+"La Mésopotamie se situe principalement entre le Tigre et l'Euphrate. Cette région voit apparaître certaines des premières sociétés urbaines connues.",
+"Des villes comme Uruk et Ur deviennent des centres de population, de commerce et de pouvoir. L'irrigation et l'administration permettent de gérer des sociétés de plus en plus complexes.",
+"L'écriture cunéiforme est d'abord utilisée notamment pour la comptabilité, puis pour les textes administratifs, religieux, littéraires et savants.",
+"Les traditions mésopotamiennes contribuent à l'histoire des mathématiques, de l'astronomie et du droit."
+],timeline:[["Vers 3500–3000 av. J.-C.","Développement de grandes villes et de l'écriture."],["Vers 2334 av. J.-C.","Début traditionnel de l'empire d'Akkad."],["Vers 1792–1750 av. J.-C.","Règne de Hammurabi."],["539 av. J.-C.","Prise de Babylone par Cyrus II."]],note:"Les périodes et les dates mésopotamiennes sont complexes et souvent approximatives."}
+],
+"Physique":[
+{title:"⚙️ Les fondements de la mécanique",subtitle:"Comprendre les mouvements et les forces",paragraphs:[
+"La mécanique étudie le mouvement des objets et les forces qui peuvent modifier ce mouvement. Elle distingue notamment la cinématique, qui décrit les mouvements, et la dynamique, qui cherche leurs causes.",
+"Les lois de Newton relient les forces à l'accélération. Elles permettent de décrire une grande variété de situations, depuis la chute d'un objet jusqu'au mouvement des satellites.",
+"Une force peut modifier la vitesse ou la direction d'un objet. En l'absence de force résultante, un objet conserve son état de mouvement.",
+"Ces modèles sont très efficaces à notre échelle, mais deviennent insuffisants dans certaines situations extrêmes où la relativité ou la physique quantique est nécessaire."
+],sections:[["Notion fondamentale","La masse mesure l'inertie d'un objet. Le poids correspond à la force gravitationnelle exercée sur lui."],["Applications","Les principes de la mécanique sont utilisés dans l'ingénierie, les transports, l'aéronautique et l'astronomie."]],note:"Les lois de Newton constituent une approximation extrêmement précise dans de nombreuses situations quotidiennes."},
+{title:"🌌 Relativité et espace-temps",subtitle:"Une nouvelle compréhension de l'Univers",paragraphs:[
+"La relativité restreinte montre que les mesures de temps et de distance dépendent du mouvement relatif des observateurs.",
+"La vitesse de la lumière dans le vide est constante pour tous les observateurs inertiels. Cette propriété conduit à des conséquences surprenantes, comme la dilatation du temps.",
+"La relativité générale décrit la gravitation comme une courbure de l'espace-temps liée à la présence de matière et d'énergie.",
+"Ces théories permettent notamment d'expliquer les mouvements près des objets très massifs et certaines propriétés des trous noirs."
+],sections:[["Une conséquence importante","La relation E=mc² exprime l'équivalence entre masse et énergie."],["Applications","Les systèmes de navigation par satellite doivent tenir compte de corrections relativistes pour conserver leur précision."]],note:"La relativité ne signifie pas que tout est relatif : elle repose sur des lois mathématiques précises."}
+],
+"Chimie":[
+{title:"⚛️ La structure de la matière",subtitle:"Atomes, éléments et molécules",paragraphs:[
+"La matière est constituée d'atomes. Chaque atome possède un noyau composé de protons et de neutrons, entouré d'électrons.",
+"Le nombre de protons définit l'identité chimique d'un élément. Les électrons jouent un rôle essentiel dans les liaisons et les réactions chimiques.",
+"Les atomes peuvent s'associer pour former des molécules. Leurs propriétés dépendent de leur composition et de leur organisation.",
+"Le tableau périodique organise les éléments selon leur numéro atomique et met en évidence des régularités de propriétés."
+],sections:[["Les liaisons chimiques","Les atomes peuvent partager ou transférer des électrons pour former différentes liaisons."],["Pourquoi c'est important","La structure atomique permet d'expliquer les propriétés des matériaux, des médicaments et des substances naturelles."]],note:"La représentation de l'atome a évolué grâce à de nombreuses découvertes expérimentales."},
+{title:"🧪 Les réactions chimiques",subtitle:"Comment la matière se transforme",paragraphs:[
+"Une réaction chimique transforme des substances initiales, appelées réactifs, en nouvelles substances, appelées produits.",
+"Au cours d'une réaction chimique ordinaire, les atomes ne disparaissent pas : ils se réorganisent. C'est pourquoi une équation chimique doit être équilibrée.",
+"La vitesse d'une réaction dépend notamment de la température, de la concentration et de la présence éventuelle d'un catalyseur.",
+"Les réactions chimiques sont essentielles dans la digestion, la respiration, l'industrie, la production d'énergie et les phénomènes naturels."
+],sections:[["Énergie chimique","Certaines réactions libèrent de l'énergie, tandis que d'autres en absorbent."],["Catalyse","Un catalyseur accélère une réaction sans être consommé globalement dans le bilan de la transformation."]],note:"Les réactions chimiques sont étudiées à la fois qualitativement et quantitativement."}
+],
+"Biologie":[
+{title:"🧬 La cellule, unité du vivant",subtitle:"Organisation et fonctionnement",paragraphs:[
+"La cellule est l'unité fondamentale de structure et de fonctionnement des êtres vivants. Certains organismes ne possèdent qu'une seule cellule, tandis que d'autres en possèdent des milliards.",
+"Les cellules possèdent une membrane qui délimite leur milieu intérieur. Elles contiennent du matériel génétique qui porte les informations nécessaires à leur fonctionnement.",
+"Les cellules eucaryotes possèdent notamment un noyau et différents organites. Les cellules procaryotes, comme les bactéries, ne possèdent pas de noyau délimité.",
+"Les cellules échangent de la matière et de l'énergie avec leur environnement et participent aux grandes fonctions du vivant."
+],sections:[["ADN","L'ADN porte une grande partie de l'information génétique. Ses séquences contribuent à déterminer les caractéristiques des organismes."],["Métabolisme","Les cellules réalisent des réactions chimiques qui permettent leur croissance, leur entretien et leur fonctionnement."]],note:"La biologie cellulaire relie la chimie, la génétique et l'étude des organismes."},
+{title:"🧬 L'évolution du vivant",subtitle:"Diversité et transformation des espèces",paragraphs:[
+"L'évolution biologique correspond aux changements héréditaires des populations au fil des générations.",
+"La sélection naturelle favorise certaines variations lorsque celles-ci augmentent le succès reproducteur dans un environnement donné.",
+"Les mutations introduisent de nouvelles variations génétiques. La dérive génétique et les migrations contribuent également à transformer les populations.",
+"Les fossiles, la génétique et l'anatomie comparée apportent des preuves complémentaires de l'évolution du vivant."
+],sections:[["Ancêtres communs","Des espèces différentes peuvent partager des ancêtres communs et conserver des caractères hérités."],["Évolution actuelle","Les populations continuent d'évoluer aujourd'hui, notamment sous l'effet des changements environnementaux."]],note:"L'évolution ne signifie pas qu'une espèce cherche volontairement à devenir une autre."}
+],
+"Mathématiques":[
+{title:"📐 Logique et démonstration",subtitle:"Construire une connaissance mathématique",paragraphs:[
+"Les mathématiques reposent sur des définitions, des axiomes, des règles de raisonnement et des démonstrations.",
+"Une conjecture est une proposition que l'on pense vraie, mais qui doit encore être démontrée ou réfutée.",
+"Une démonstration établit qu'une conclusion découle logiquement d'hypothèses précises.",
+"Les mathématiques ne se limitent pas au calcul : elles étudient également les structures, les espaces, les relations et les abstractions."
+],sections:[["Axiomes","Les axiomes sont des principes de départ acceptés dans un cadre mathématique donné."],["Applications","Les démonstrations permettent de garantir la validité d'un résultat dans les conditions établies."]],note:"Un exemple peut illustrer une propriété, mais ne suffit généralement pas à démontrer une affirmation universelle."}
+],
+"Astronomie":[
+{title:"🔭 Observer le ciel",subtitle:"La lumière comme source d'information",paragraphs:[
+"Les astronomes étudient les objets célestes grâce à la lumière et à d'autres signaux physiques.",
+"Les télescopes collectent le rayonnement électromagnétique. Certains observent la lumière visible, d'autres les ondes radio, l'infrarouge ou les rayons X.",
+"Les spectres permettent d'étudier la composition chimique, la température et le mouvement des objets célestes.",
+"Les observations sont comparées à des modèles théoriques pour déterminer les propriétés des objets étudiés."
+],sections:[["La distance des étoiles","Les astronomes utilisent différentes méthodes, notamment la parallaxe pour les étoiles suffisamment proches."],["L'astronomie moderne","Les observatoires spatiaux et terrestres travaillent souvent ensemble pour étudier les mêmes objets à différentes longueurs d'onde."]],note:"Observer un objet lointain revient aussi à observer son passé, car la lumière met du temps à nous parvenir."}
+],
+"Intelligence artificielle":[
+{title:"🧠 Comment apprend une intelligence artificielle ?",subtitle:"Données, modèles et entraînement",paragraphs:[
+"Une intelligence artificielle est un système informatique conçu pour accomplir certaines tâches qui demandent habituellement des capacités comme la reconnaissance, la prédiction ou le traitement du langage.",
+"Dans l'apprentissage automatique, un modèle est ajusté à partir de données. Il recherche des régularités qui lui permettent ensuite de produire des prédictions ou des réponses.",
+"Les réseaux neuronaux artificiels sont constitués de couches de calcul. Pendant l'entraînement, leurs paramètres sont progressivement modifiés pour réduire une mesure d'erreur.",
+"Les systèmes génératifs apprennent des structures présentes dans leurs données d'entraînement afin de produire de nouveaux contenus."
+],sections:[["Apprentissage supervisé","Le système apprend à partir d'exemples accompagnés de réponses attendues."],["Apprentissage non supervisé","Le système recherche des structures dans les données sans disposer nécessairement de réponses préalablement étiquetées."],["Limites","Une IA peut produire des erreurs, reproduire des biais ou donner une réponse convaincante mais incorrecte."]],note:"Une performance élevée sur une tâche ne démontre pas à elle seule une conscience ou une compréhension humaine."},
+{title:"⚖️ Enjeux et avenir de l'IA",subtitle:"Responsabilité, fiabilité et société",paragraphs:[
+"Les systèmes d'intelligence artificielle influencent progressivement l'éducation, la recherche, la médecine, l'industrie et la communication.",
+"Leurs performances dépendent des données, des méthodes d'entraînement, de la qualité des évaluations et du contexte dans lequel ils sont utilisés.",
+"Les questions de confidentialité, de biais, de transparence et de responsabilité sont essentielles.",
+"Une utilisation responsable demande de vérifier les résultats et de conserver un contrôle humain adapté aux conséquences des décisions."
+],sections:[["Recherche actuelle","Les chercheurs travaillent sur la fiabilité, l'efficacité énergétique, l'interprétabilité et la sécurité des systèmes."],["Question fondamentale","Comment concevoir des systèmes performants dont les résultats restent contrôlables et compréhensibles ?"]],note:"L'intelligence artificielle est un domaine de recherche en évolution rapide : les capacités et limites des systèmes changent."}
+],
+"Océans":[
+{title:"🌊 Le fonctionnement des océans",subtitle:"Courants, chaleur et circulation",paragraphs:[
+"Les océans absorbent une grande partie de l'énergie solaire reçue par la Terre et redistribuent la chaleur grâce aux courants marins.",
+"Les vents entraînent une partie de la circulation de surface. Les différences de température et de salinité contribuent également à la circulation profonde.",
+"Les océans participent au cycle du carbone en échangeant du dioxyde de carbone avec l'atmosphère.",
+"Leur fonctionnement influence le climat, les précipitations et les conditions de vie de nombreuses espèces."
+],sections:[["Biodiversité","Les océans abritent des organismes microscopiques, des poissons, des mammifères marins et de nombreux autres groupes."],["Menaces","Le réchauffement, l'acidification, la pollution et la surexploitation affectent différents écosystèmes marins."]],note:"Les océans sont des systèmes dynamiques dont l'étude nécessite des mesures à différentes profondeurs et sur de longues périodes."}
+],
+"Climat":[
+{title:"🌍 Le système climatique",subtitle:"Comprendre les équilibres de la planète",paragraphs:[
+"Le climat résulte des interactions entre l'atmosphère, les océans, les glaces, les continents et les êtres vivants.",
+"L'énergie solaire constitue la principale source d'énergie du système climatique. La Terre en absorbe une partie et en réémet une autre sous forme de rayonnement infrarouge.",
+"Certains gaz atmosphériques absorbent une partie de ce rayonnement et contribuent à l'effet de serre naturel.",
+"Les variations de la composition atmosphérique, des océans, des glaces et de l'activité solaire peuvent influencer le climat."
+],sections:[["Changement climatique","Les observations montrent un réchauffement global récent, principalement attribué aux émissions humaines de gaz à effet de serre."],["Étude scientifique","Les chercheurs utilisent des mesures, des archives naturelles et des modèles numériques pour reconstruire et projeter l'évolution du climat."]],note:"Météo et climat sont deux notions différentes : la météo décrit le temps à court terme, le climat les tendances sur de longues périodes."}
+]
+};
+
+const extraChapter={
+title:"📖 Explorer davantage",
+subtitle:"Une démarche pour approfondir ce sujet",
+paragraphs:[
+"Pour comprendre pleinement un sujet, il faut d'abord établir une définition précise et identifier les notions qui lui sont associées.",
+"Il est ensuite nécessaire d'étudier les travaux historiques, les méthodes employées et les preuves disponibles. Les connaissances scientifiques évoluent avec les nouvelles observations et les nouvelles expériences.",
+"Les liens avec d'autres disciplines permettent d'obtenir une vision plus complète. Un même phénomène peut être étudié sous un angle physique, historique, géographique, biologique ou philosophique."
+],
+sections:[
+["Questions essentielles","Que sait-on réellement ? Comment cette connaissance a-t-elle été établie ? Quelles observations la soutiennent ?"],
+["Débats et limites","Quelles incertitudes persistent ? Existe-t-il plusieurs interprétations ? Quelles recherches pourraient faire évoluer les connaissances ?"],
+["Pour continuer","Consulter des ouvrages spécialisés, des publications scientifiques et des ressources pédagogiques reconnues."]
+],
+note:"Cette fiche complète les contenus spécifiques du domaine et propose une méthode d'approfondissement."
+};
+
+/* ================================
+   NAVIGATION ET AFFICHAGE
+================================ */
+
+let currentDomain="",currentTopic="",currentLevel="discovery";
+const $=id=>document.getElementById(id);
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function el(tag,cls,text){
+const n=document.createElement(tag);
+if(cls)n.className=cls;
+if(text!==undefined)n.textContent=text;
+return n;
+}
+function scrollTop(){
+window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function hidePanels(){
+$("galaxy").style.display="none";
+$("details").style.display="none";
+$("topicDetails").style.display="none";
+}
+function openDomain(domain){
+if(!knowledge[domain])return;
+currentDomain=domain;
+hidePanels();
+$("details").style.display="block";
+$("domainTitle").textContent=domain;
+$("domainDescription").textContent=knowledge[domain].description;
+$("topics").innerHTML="";
+Object.keys(knowledge[domain].topics).forEach(topic=>{
+const b=el("button","topic-button",topic);
+b.type="button";
+b.addEventListener("click",()=>openTopic(domain,topic));
+$("topics").append(b);
+});
+scrollTop();
+}
+function openTopic(domain,topic){
+if(!knowledge[domain]?.topics[topic])return;
+currentDomain=domain;
+currentTopic=topic;
+hidePanels();
+$("topicDetails").style.display="block";
+$("topicTitle").textContent=topic;
+$("topicDescription").textContent=knowledge[domain].topics[topic];
+showLevel("discovery");
+showFigures(domain,topic);
+showChapters(domain,topic);
+showKnowledgeMap(domain,topic);
+scrollTop();
+}
+
+/* ================================
+   RECHERCHE
+================================ */
+
+function searchKnowledge(){
+const q=norm($("searchInput").value.trim());
+const out=$("searchResults");
+out.innerHTML="";
+if(!q)return;
+let matches=[];
+for(const [domain,data] of Object.entries(knowledge)){
+if(norm(domain).includes(q))matches.push({label:domain,sub:"Domaine",domain});
+for(const [topic,desc] of Object.entries(data.topics)){
+if(norm(topic).includes(q)||norm(desc).includes(q))matches.push({label:topic,sub:domain,domain,topic});
+}
+}
+for(const [topic,list] of Object.entries(figures)){
+list.forEach(f=>{
+if(norm(f.name).includes(q))matches.push({label:f.name,sub:topic+" · Chercheur",domain:Object.keys(knowledge).find(d=>knowledge[d].topics[topic]),topic});
+});
+}
+const unique=[];
+const seen=new Set();
+matches.forEach(m=>{
+const key=m.domain+"|"+m.topic+"|"+m.label;
+if(!seen.has(key)){seen.add(key);unique.push(m);}
+});
+if(!unique.length){
+out.append(el("div","section-intro","Aucun résultat. Essaie un autre mot-clé."));
+return;
+}
+unique.slice(0,20).forEach(m=>{
+const b=el("button","search-result");
+b.type="button";
+b.append(el("strong","",m.label),el("small","",m.sub));
+b.addEventListener("click",()=>{
+if(m.domain&&m.topic)openTopic(m.domain,m.topic);
+else if(m.domain)openDomain(m.domain);
+out.innerHTML="";
+$("searchInput").value="";
+});
+out.append(b);
+});
+}
+
+/* ================================
+   NIVEAUX D'APPRENTISSAGE
+================================ */
+
+function showLevel(level){
+currentLevel=level;
+document.querySelectorAll(".level-button").forEach(b=>b.classList.toggle("active",b.dataset.level===level));
+const desc=knowledge[currentDomain].topics[currentTopic];
+const p=perspectives[currentDomain];
+let data;
+if(level==="discovery"){
+data={
+title:"Comprendre les bases",
+intro:""+desc,
+sections:[
+["La question essentielle","Que cherche-t-on à comprendre lorsque l'on étudie "+currentTopic+" ? Cette question constitue le point de départ de toute exploration."],
+["Les notions importantes","Commence par identifier les concepts fondamentaux, les mots spécialisés et les phénomènes qui caractérisent ce sujet."],
+["Un exemple concret","Cherche une situation réelle dans laquelle cette connaissance peut être observée ou utilisée."]
+],
+note:"Objectif : comprendre le sujet et être capable de l'expliquer avec ses propres mots."
+};
+}else if(level==="deep"){
+data={
+title:"Approfondissement",
+intro:p+" Appliquée à "+currentTopic+", cette démarche invite à examiner les mécanismes, les relations et les transformations qui caractérisent le sujet.",
+sections:[
+["Les éléments à étudier","Identifie les différentes composantes du sujet et comprends comment elles interagissent."],
+["Le contexte historique","Découvre comment les connaissances ont évolué et quels chercheurs ont contribué à leur développement."],
+["Méthodes et observations","Examine les expériences, les documents, les mesures ou les observations qui permettent de comprendre le phénomène."],
+["Exemples et applications","Compare plusieurs exemples concrets et repère les similitudes et les différences."]
+],
+note:"Objectif : comprendre non seulement ce qu'est le sujet, mais également comment les connaissances ont été construites."
+};
+}else{
+data={
+title:"Approche avancée",
+intro:"Une étude avancée de "+currentTopic+" exige de préciser les concepts, les modèles utilisés et les limites des connaissances actuelles.",
+sections:[
+["Fondements théoriques","Étudie les théories, les principes et les modèles qui permettent d'expliquer le sujet."],
+["Méthodes de recherche","Examine les protocoles expérimentaux, les outils de mesure, les sources et les méthodes d'analyse."],
+["Résultats et interprétations","Distingue les observations directes, les résultats calculés et les interprétations théoriques."],
+["Débats scientifiques","Identifie les questions non résolues, les incertitudes et les hypothèses concurrentes."],
+["Perspectives futures","Recherche les nouvelles méthodes et les pistes susceptibles de faire progresser les connaissances."]
+],
+note:"Objectif : développer une approche critique. Une explication avancée doit toujours distinguer les résultats établis des hypothèses encore étudiées."
+};
+}
+const area=$("levelContent");
+area.innerHTML="";
+area.append(el("h3","",data.title),el("p","",data.intro));
+data.sections.forEach(([h,t])=>area.append(el("h4","",h),el("p","",t)));
+area.append(el("div","note",data.note));
+area.style.display="block";
+}
+
+/* ================================
+   FICHES DES CHERCHEURS
+================================ */
+
+function showFigures(domain,topic){
+const list=$("figureList"),area=$("figureContent");
+list.innerHTML="";
+area.innerHTML="";
+area.style.display="none";
+const data=figures[topic]||generalFigures(domain,topic);
+data.forEach((f,i)=>{
+const b=el("button","figure-button");
+b.type="button";
+b.append(el("strong","",f.name),el("small","",f.field));
+b.addEventListener("click",()=>{
+document.querySelectorAll(".figure-button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+renderFigure(f);
+});
+list.append(b);
+if(i===0){
+b.classList.add("active");
+renderFigure(f);
+}
+});
+}
+function renderFigure(f){
+const area=$("figureContent");
+area.innerHTML="";
+area.style.display="block";
+area.append(el("div","figure-card"));
+const card=area.firstChild;
+card.append(
+el("h3","",f.name),
+el("div","figure-meta",f.dates+" · "+f.field)
+);
+[
+["01 — HYPOTHÈSE","hypothesis"],
+["02 — RECHERCHES ET MÉTHODES","research"],
+["03 — DÉCOUVERTE","discovery"],
+["04 — CONCLUSION","conclusion"],
+["05 — INFLUENCE ET HÉRITAGE","impact"],
+["06 — LIMITES ET DISCUSSIONS","limit"]
+].forEach(([title,key])=>{
+card.append(el("h4","",title),el("p","",f[key]));
+});
+area.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+
+/* ================================
+   BIBLIOTHÈQUE
+================================ */
+
+function getChapters(domain,topic){
+if(chapters[topic])return chapters[topic];
+const desc=knowledge[domain].topics[topic];
+return [
+{
+title:"🔎 1. Comprendre le sujet",
+subtitle:"Définition et notions essentielles",
+paragraphs:[
+desc,
+"Pour étudier "+topic+", commence par préciser les mots importants, les idées principales et les questions auxquelles les chercheurs tentent de répondre.",
+"Il faut distinguer les connaissances établies, les hypothèses et les questions encore ouvertes."
+],
+sections:[
+["Les notions principales","Repère les concepts essentiels liés à "+topic+". Définis-les avec précision."],
+["Les questions à poser","Que désigne exactement ce sujet ? Dans quel contexte apparaît-il ? Quels éléments permettent de l'étudier ?"]
+],
+note:"Introduction générale : elle constitue une base de travail et non une documentation spécialisée."
+},
+{
+title:"🧩 2. Fonctionnement et organisation",
+subtitle:"Observer les mécanismes",
+paragraphs:[
+"Pour approfondir le sujet, examine ses différentes composantes et comprends comment elles fonctionnent ensemble.",
+"Selon le domaine, cela peut passer par l'observation, l'expérimentation, l'analyse de documents, de cartes ou de systèmes.",
+"Les modèles permettent de représenter une réalité complexe et de vérifier si une explication correspond aux observations."
+],
+sections:[
+["Les éléments en interaction","Identifie les éléments qui composent "+topic+" et examine leurs relations."],
+["Les méthodes d'étude","Choisis des méthodes adaptées : observation, comparaison, mesures, analyse de sources ou étude de cas."]
+],
+note:"Une explication solide distingue les faits observés, les interprétations et les questions débattues."
+},
+{
+title:"🌍 3. Exemples, applications et avenir",
+subtitle:"Relier les connaissances",
+paragraphs:[
+"Un sujet prend davantage de sens lorsqu'on le compare à des situations concrètes et qu'on le relie à d'autres connaissances.",
+"Les découvertes historiques permettent de comprendre comment les idées se sont développées et pourquoi certaines théories ont été modifiées.",
+"Les nouvelles technologies et les nouvelles méthodes peuvent faire apparaître des questions qui n'étaient pas accessibles aux générations précédentes."
+],
+sections:[
+["Études de cas","Recherche plusieurs exemples documentés de "+topic+". Compare leurs caractéristiques et leurs contextes."],
+["Liens interdisciplinaires","Les sciences, l'histoire, la géographie, la philosophie et les arts peuvent apporter des éclairages complémentaires."],
+["Perspectives","Quelles questions restent sans réponse ? Quelles recherches pourraient améliorer notre compréhension ?"]
+],
+note:"Ces chapitres constituent un guide d'exploration. Ils doivent être complétés par des sources spécialisées."
+},
+extraChapter
+];
+}
+function renderChapter(ch){
+const area=$("chapterContent");
+area.innerHTML="";
+area.style.display="block";
+area.append(el("h3","",ch.title),el("p","",ch.subtitle));
+ch.paragraphs.forEach(t=>area.append(el("p","",t)));
+(ch.sections||[]).forEach(([h,t])=>area.append(el("h4","",h),el("p","",t)));
+if(ch.timeline){
+area.append(el("h4","","⏳ Chronologie"));
+const tl=el("div","timeline");
+ch.timeline.forEach(([date,text])=>{
+const item=el("div","timeline-item");
+item.append(el("div","timeline-date",date),el("p","",text));
+tl.append(item);
+});
+area.append(tl);
+}
+area.append(el("div","note",ch.note||""));
+area.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+function showChapters(domain,topic){
+const list=$("chapterList"),content=$("chapterContent");
+list.innerHTML="";
+content.innerHTML="";
+content.style.display="none";
+getChapters(domain,topic).forEach((chapter,i)=>{
+const b=el("button","chapter-button",chapter.title);
+b.type="button";
+b.addEventListener("click",()=>{
+document.querySelectorAll(".chapter-button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+renderChapter(chapter);
+});
+list.append(b);
+if(i===0){
+b.classList.add("active");
+renderChapter(chapter);
+}
+});
+}
+
+/* ================================
+   CARTE DES CONNAISSANCES
+================================ */
+
+function explain(a,b){
+const direct=a[0]+"|"+a[1]+">"+b[0]+"|"+b[1];
+const reverse=b[0]+"|"+b[1]+">"+a[0]+"|"+a[1];
+return explanations[direct]||explanations[reverse]||
+"Ces deux sujets partagent des concepts ou des questions. Leur comparaison permet de découvrir leurs ressemblances, leurs différences et les méthodes qui les rapprochent.";
+}
+function showConnectionInsight(domain,topic,rd,rt,selected){
+document.querySelectorAll(".map-node").forEach(b=>b.classList.remove("selected"));
+if(selected)selected.classList.add("selected");
+const area=$("connectionInsight");
+area.innerHTML="";
+area.style.display="block";
+area.append(
+el("div","figure-meta","CONNEXION DE CONNAISSANCES"),
+el("h3","",topic+" ↔ "+rt),
+el("p","",domain+" · "+rd),
+el("p","",explain([domain,topic],[rd,rt]))
+);
+const b=el("button","action","Explorer ce sujet : "+rt+" →");
+b.addEventListener("click",()=>openTopic(rd,rt));
+area.append(b);
+}
+function showKnowledgeMap(domain,topic){
+const map=$("knowledgeMap"),list=$("connections"),insight=$("connectionInsight");
+map.innerHTML="";
+list.innerHTML="";
+insight.innerHTML="";
+insight.style.display="none";
+const related=connections[domain+"|"+topic]||[];
+const positions=[[50,15],[83,39],[72,82],[28,82],[17,39]];
+const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+related.forEach((_,i)=>{
+const line=document.createElementNS("http://www.w3.org/2000/svg","line");
+line.setAttribute("x1","50%");
+line.setAttribute("y1","50%");
+line.setAttribute("x2",positions[i][0]+"%");
+line.setAttribute("y2",positions[i][1]+"%");
+line.setAttribute("class","map-line");
+svg.append(line);
+});
+map.append(svg);
+const center=el("button","map-node map-center",topic);
+center.type="button";
+center.style.left="50%";
+center.style.top="50%";
+center.addEventListener("click",()=>{
+insight.style.display="none";
+document.querySelectorAll(".map-node").forEach(b=>b.classList.remove("selected"));
+});
+map.append(center);
+related.forEach(([rd,rt],i)=>{
+const b=el("button","map-node",rt);
+b.type="button";
+b.style.left=positions[i][0]+"%";
+b.style.top=positions[i][1]+"%";
+b.title=rd;
+b.addEventListener("click",()=>showConnectionInsight(domain,topic,rd,rt,b));
+map.append(b);
+});
+if(!related.length){
+list.append(el("p","section-intro","Les connexions de ce sujet seront enrichies dans les prochaines mises à jour."));
+return;
+}
+list.append(el("h3","","Explorer aussi"));
+related.forEach(([rd,rt])=>{
+const b=el("button","connection-button",rt+" · "+rd);
+b.type="button";
+b.addEventListener("click",()=>showConnectionInsight(domain,topic,rd,rt,null));
+list.append(b);
+});
+}
+
+/* ================================
+   RETOUR ET RECHERCHE
+================================ */
+
+function backToDomain(){
+hidePanels();
+$("details").style.display="block";
+scrollTop();
+}
+function backToGalaxy(){
+hidePanels();
+$("galaxy").style.display="block";
+$("searchResults").innerHTML="";
+$("searchInput").value="";
+scrollTop();
+}
+document.querySelectorAll('[data-action="galaxy"]').forEach(b=>b.addEventListener("click",backToGalaxy));
+document.querySelector('[data-action="domain"]').addEventListener("click",backToDomain);
+document.querySelectorAll(".level-button").forEach(b=>b.addEventListener("click",()=>showLevel(b.dataset.level)));
+$("searchInput").addEventListener("input",searchKnowledge);
+$("homeButton").addEventListener("click",backToGalaxy);
+
+/* ================================
+   GALAXIE 3D THREE.JS
+================================ */
+
+let galaxyRenderer=null,animationPaused=false,galaxyFrame=null;
+function showFallback(){
+$("galaxy3d").style.display="none";
+const f=$("fallback");
+f.innerHTML="";
+f.style.display="grid";
+const colors=["#3985ff","#9c62ed","#e98c45","#3ab88b","#25b8d0","#e56da9","#55b86a","#d4ad45"];
+const names=["Sciences","Univers","Histoire","Philosophie","OMNISIA","Technologie","Arts","Nature","Géographie"];
+names.forEach((name,i)=>{
+if(name==="OMNISIA"){
+const s=el("div","planet sun","OMNISIA");
+f.append(s);
+return;
+}
+const b=el("button","planet",name);
+b.style.borderColor=colors[names.indexOf(name)];
+b.addEventListener("click",()=>openDomain(name));
+f.append(b);
+});
+}
+function initGalaxy3D(){
+const container=$("galaxy3d");
+if(!window.THREE){showFallback();return;}
+try{
+const T=window.THREE;
+const scene=new T.Scene();
+const camera=new T.PerspectiveCamera(45,1,.1,100);
+camera.position.set(0,0,12.5);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
+galaxyRenderer=renderer;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+renderer.setClearColor(0,0);
+container.append(renderer.domElement);
+scene.add(new T.AmbientLight(0xffffff,1.3));
+const light=new T.PointLight(0xffd58a,3,18);
+light.position.set(0,0,2);
+scene.add(light);
+const group=new T.Group();
+scene.add(group);
+
+const starPos=[];
+for(let i=0;i<400;i++){
+starPos.push((Math.random()-.5)*25,(Math.random()-.5)*18,(Math.random()-.5)*12-3);
+}
+const sg=new T.BufferGeometry();
+sg.setAttribute("position",new T.Float32BufferAttribute(starPos,3));
+group.add(new T.Points(sg,new T.PointsMaterial({color:0xc9dcff,size:.035,transparent:true,opacity:.85})));
+
+const sun=new T.Mesh(
+new T.SphereGeometry(.78,32,32),
+new T.MeshStandardMaterial({color:0xffc44d,emissive:0xff8c20,emissiveIntensity:1.5})
+);
+group.add(sun);
+const halo=new T.Mesh(
+new T.SphereGeometry(1.02,24,24),
+new T.MeshBasicMaterial({color:0xffb33f,transparent:true,opacity:.13,side:T.BackSide})
+);
+group.add(halo);
+
+function label(text){
+const c=document.createElement("canvas");
+c.width=512;c.height=128;
+const x=c.getContext("2d");
+x.font="bold 48px Arial";
+x.textAlign="center";x.textBaseline="middle";
+x.shadowColor="#9dbdff";x.shadowBlur=18;
+x.fillStyle="#fff";x.fillText(text,256,64);
+const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));
+s.scale.set(1.8,.45,1);
+return s;
+}
+const sunLabel=label("OMNISIA");
+sunLabel.position.set(0,-1.15,0);
+group.add(sunLabel);
+
+const data=[
+{name:"Sciences",color:0x3985ff,pos:[-3.2,1.9,.1],size:.48,spin:.008,moon:true},
+{name:"Univers",color:0x9c62ed,pos:[-.8,3.2,-.5],size:.53,spin:.005,ring:true},
+{name:"Histoire",color:0xe98c45,pos:[3,1.9,.2],size:.47,spin:.009},
+{name:"Philosophie",color:0x3ab88b,pos:[-3.5,-1.3,-.3],size:.46,spin:.006,moon:true},
+{name:"Technologie",color:0x25b8d0,pos:[3.5,-1.2,-.4],size:.52,spin:.011,ring:true},
+{name:"Arts",color:0xe56da9,pos:[-2.1,-3,.3],size:.46,spin:.007},
+{name:"Nature",color:0x55b86a,pos:[.6,-3.2,-.4],size:.5,spin:.005,moon:true},
+{name:"Géographie",color:0xd4ad45,pos:[2.6,-2.7,.5],size:.48,spin:.008}
+];
+const meshes=[],objects=[];
+data.forEach((d,i)=>{
+const p=new T.Vector3(...d.pos);
+const lineGeo=new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),p]);
+group.add(new T.Line(lineGeo,new T.LineBasicMaterial({color:d.color,transparent:true,opacity:.58})));
+const planet=new T.Mesh(
+new T.SphereGeometry(d.size,32,32),
+new T.MeshStandardMaterial({color:d.color,roughness:.7,metalness:.08,emissive:d.color,emissiveIntensity:.12})
+);
+planet.position.copy(p);
+planet.userData.domain=d.name;
+group.add(planet);
+meshes.push(planet);
+const glow=new T.Mesh(
+new T.SphereGeometry(d.size*1.3,20,20),
+new T.MeshBasicMaterial({color:d.color,transparent:true,opacity:.1,side:T.BackSide})
+);
+glow.position.copy(p);
+group.add(glow);
+if(d.ring){
+const ring=new T.Mesh(
+new T.RingGeometry(d.size*1.25,d.size*1.85,40),
+new T.MeshBasicMaterial({color:d.color,side:T.DoubleSide,transparent:true,opacity:.6})
+);
+ring.position.copy(p);
+ring.rotation.x=Math.PI/2.4;
+group.add(ring);
+}
+let moonPivot=null;
+if(d.moon){
+moonPivot=new T.Group();
+moonPivot.position.copy(p);
+group.add(moonPivot);
+const moon=new T.Mesh(
+new T.SphereGeometry(d.size*.19,16,16),
+new T.MeshStandardMaterial({color:0xdce5ff})
+);
+moon.position.set(d.size*1.8,0,0);
+moonPivot.add(moon);
+}
+const l=label(d.name);
+l.scale.set(1.55,.39,1);
+l.position.set(p.x,p.y+d.size+.36,p.z);
+group.add(l);
+objects.push({mesh:planet,spin:d.spin,moonPivot});
+});
+
+const ray=new T.Raycaster();
+const pointer=new T.Vector2();
+let down=false,dragged=false,sx=0,sy=0,lx=0,ly=0,auto=true;
+const canvas=renderer.domElement;
+canvas.addEventListener("pointerdown",e=>{
+down=true;dragged=false;
+sx=lx=e.clientX;sy=ly=e.clientY;
+auto=false;
+canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+if(!down)return;
+const dx=e.clientX-lx,dy=e.clientY-ly;
+if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>7)dragged=true;
+if(dragged){
+group.rotation.y+=dx*.006;
+group.rotation.x=Math.max(-.8,Math.min(.8,group.rotation.x+dy*.004));
+}
+lx=e.clientX;ly=e.clientY;
+});
+function release(e){
+if(!down)return;
+down=false;
+if(!dragged){
+const rect=canvas.getBoundingClientRect();
+pointer.set(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+ray.setFromCamera(pointer,camera);
+const hits=ray.intersectObjects(meshes);
+if(hits.length)openDomain(hits[0].object.userData.domain);
+}
+auto=true;
+}
+canvas.addEventListener("pointerup",release);
+canvas.addEventListener("pointercancel",()=>{down=false;auto=true;});
+
+const resize=()=>{
+const w=container.clientWidth||innerWidth;
+const h=container.clientHeight||430;
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+renderer.setSize(w,h,false);
+};
+if(typeof ResizeObserver!=="undefined"){
+new ResizeObserver(resize).observe(container);
+}else{
+window.addEventListener("resize",resize);
+}
+resize();
+animationPaused=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function animate(){
+galaxyFrame=requestAnimationFrame(animate);
+if(!animationPaused){
+if(auto)group.rotation.y+=.0015;
+objects.forEach(o=>{
+o.mesh.rotation.y+=o.spin;
+if(o.moonPivot)o.moonPivot.rotation.y+=.012;
+});
+sun.rotation.y+=.002;
+}
+renderer.render(scene,camera);
+}
+animate();
+updateMotionButton();
+}catch(err){
+console.error("Démarrage 3D impossible :",err);
+if(galaxyRenderer)galaxyRenderer.dispose();
+galaxyRenderer=null;
+container.innerHTML="";
+showFallback();
+}
+}
+function updateMotionButton(){
+$("motionButton").textContent=animationPaused?"▶ Reprendre l'animation":"Ⅱ Mettre en pause";
+$("motionButton").setAttribute("aria-pressed",String(animationPaused));
+}
+$("motionButton").addEventListener("click",()=>{
+animationPaused=!animationPaused;
+updateMotionButton();
+});
+window.addEventListener("load",initGalaxy3D);
+
+</script>
+</body>
+</html>
