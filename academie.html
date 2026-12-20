@@ -110,6 +110,19 @@ button:focus, select:focus {
 
 .muted { color: var(--muted); }
 
+.info {
+  background: rgba(101, 200, 255, 0.09);
+  border-left: 3px solid var(--blue);
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.status {
+  color: var(--green);
+  font-weight: bold;
+}
+
 .question {
   border-top: 1px solid #35416b;
   padding-top: 15px;
@@ -138,6 +151,14 @@ footer {
   padding: 25px 5px;
   font-size: 0.9rem;
 }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  header h1 { font-size: 1.6rem; }
+  .panel { padding: 16px; }
+}
 </style>
 </head>
 
@@ -151,9 +172,10 @@ footer {
 </header>
 
 <section class="panel">
-  <h2>Explorer les parcours scolaires</h2>
+  <h2>🌍 Explorer les parcours scolaires</h2>
   <p class="muted">
-    Choisis ton programme et ton niveau pour découvrir les contenus disponibles.
+    Choisis ton programme, ton niveau, ta classe et ta matière
+    pour découvrir les contenus disponibles.
   </p>
 
   <label for="programme">Programme scolaire</label>
@@ -161,6 +183,11 @@ footer {
     <option value="pf">Polynésie française</option>
     <option value="fr">France</option>
   </select>
+
+  <div class="info" id="programmeInfo" aria-live="polite">
+    Parcours sélectionné : Polynésie française.
+    Les contenus seront progressivement vérifiés selon les référentiels applicables.
+  </div>
 
   <label for="niveau">Niveau d'études</label>
   <select id="niveau">
@@ -183,13 +210,18 @@ footer {
     <option value="maths">Mathématiques</option>
   </select>
 
-  <p id="parcoursMessage" class="muted">
-    Première leçon disponible : Mathématiques — 6e.
-  </p>
+  <p id="parcoursMessage" class="muted" aria-live="polite"></p>
 </section>
 
 <section class="panel" id="lecon">
   <h2>Mathématiques — 6e</h2>
+  <p class="status">✓ Première leçon disponible</p>
+
+  <div class="info">
+    Cette leçon constitue une ressource d'apprentissage.
+    Son alignement détaillé sur chaque programme officiel reste à vérifier.
+  </div>
+
   <h3>Chapitre 1 : Les nombres entiers et décimaux</h3>
   <h3>Leçon 1 : Comprendre, lire et comparer les nombres</h3>
 
@@ -273,7 +305,7 @@ footer {
   </p>
 </section>
 
-<section class="panel">
+<section class="panel" id="quizPanel">
   <h2>🧠 Vérifie tes connaissances</h2>
   <p class="muted">Réponds aux cinq questions, puis vérifie ton résultat.</p>
 
@@ -323,13 +355,13 @@ footer {
 <section class="panel">
   <h2>🌱 Les prochains parcours</h2>
   <p>
-    D'autres matières, classes et niveaux seront ajoutés progressivement.
-    Les contenus seront développés et vérifiés en fonction des programmes
+    De nouvelles matières, classes et leçons seront ajoutées progressivement.
+    Les contenus seront développés et vérifiés en fonction des référentiels
     scolaires de Polynésie française et de France.
   </p>
   <p class="muted">
-    Les parcours autres que la première leçon de mathématiques présentée ici
-    sont encore en préparation.
+    Pour le moment, seule la leçon de mathématiques de 6e présentée ici
+    est disponible. Les autres parcours sont en préparation.
   </p>
 </section>
 
@@ -340,10 +372,14 @@ footer {
 </div>
 
 <script>
+const programme = document.getElementById("programme");
 const niveau = document.getElementById("niveau");
 const classe = document.getElementById("classe");
+const matiere = document.getElementById("matiere");
 const message = document.getElementById("parcoursMessage");
+const programmeInfo = document.getElementById("programmeInfo");
 const lecon = document.getElementById("lecon");
+const quizPanel = document.getElementById("quizPanel");
 
 const classes = {
   primaire: ["CP", "CE1", "CE2", "CM1", "CM2"],
@@ -351,6 +387,57 @@ const classes = {
   lycee: ["Seconde", "Première", "Terminale"],
   superieur: ["Licence", "Master", "Doctorat"]
 };
+
+const matieres = {
+  primaire: [
+    ["maths", "Mathématiques"],
+    ["francais", "Français"],
+    ["sciences", "Sciences"],
+    ["histoire", "Histoire et géographie"],
+    ["arts", "Arts"],
+    ["eps", "Éducation physique et sportive"]
+  ],
+  college: [
+    ["maths", "Mathématiques"],
+    ["francais", "Français"],
+    ["histoire", "Histoire-géographie"],
+    ["sciences", "Sciences"],
+    ["anglais", "Langues vivantes"],
+    ["technologie", "Technologie"],
+    ["arts", "Arts plastiques et musique"],
+    ["eps", "Éducation physique et sportive"]
+  ],
+  lycee: [
+    ["maths", "Mathématiques"],
+    ["francais", "Français"],
+    ["philo", "Philosophie"],
+    ["histoire", "Histoire-géographie"],
+    ["sciences", "Sciences"],
+    ["langues", "Langues vivantes"],
+    ["economie", "Économie"],
+    ["numerique", "Numérique et technologie"]
+  ],
+  superieur: [
+    ["mathematiques", "Mathématiques"],
+    ["informatique", "Informatique"],
+    ["sciences", "Sciences"],
+    ["lettres", "Lettres et langues"],
+    ["histoire", "Histoire"],
+    ["economie", "Économie et gestion"],
+    ["droit", "Droit"],
+    ["autre", "Autre discipline"]
+  ]
+};
+
+function updateProgramme() {
+  const nom = programme.value === "pf"
+    ? "Polynésie française"
+    : "France";
+
+  programmeInfo.textContent =
+    "Parcours sélectionné : " + nom +
+    ". Les contenus seront progressivement vérifiés selon les référentiels applicables.";
+}
 
 function updateClasses() {
   classe.innerHTML = "";
@@ -362,27 +449,46 @@ function updateClasses() {
     classe.appendChild(option);
   });
 
+  updateMatieres();
+}
+
+function updateMatieres() {
+  matiere.innerHTML = "";
+
+  matieres[niveau.value].forEach(item => {
+    const option = document.createElement("option");
+    option.value = item[0];
+    option.textContent = item[1];
+    matiere.appendChild(option);
+  });
+
   updateLesson();
 }
 
 function updateLesson() {
   const disponible =
-    niveau.value === "college" && classe.value === "6e";
+    niveau.value === "college" &&
+    classe.value === "6e" &&
+    matiere.value === "maths";
 
   lecon.hidden = !disponible;
+  quizPanel.hidden = !disponible;
 
   if (disponible) {
     message.textContent =
-      "Première leçon disponible : Mathématiques — 6e.";
+      "✓ Leçon disponible : Mathématiques — 6e. Tu peux commencer à apprendre !";
   } else {
     message.textContent =
-      "Ce parcours est en préparation. La première leçon disponible est Mathématiques — 6e.";
+      "Ce parcours est en préparation. La seule leçon actuellement disponible est Mathématiques — 6e, au collège.";
   }
 }
 
+programme.addEventListener("change", updateProgramme);
 niveau.addEventListener("change", updateClasses);
 classe.addEventListener("change", updateLesson);
+matiere.addEventListener("change", updateLesson);
 
+updateProgramme();
 updateClasses();
 
 document.getElementById("quizForm").addEventListener("submit", function(event) {
