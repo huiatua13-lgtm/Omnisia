@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d22">
+<title>OMNISIA ACADÉMIE</title>
+
+<style>
+:root {
+  --bg: #080d22;
+  --panel: #111a36;
+  --purple: #9b7cff;
+  --blue: #65c8ff;
+  --text: #f2f4ff;
+  --muted: #b6bfdc;
+  --green: #68e0b0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: radial-gradient(circle at top, #202653, var(--bg) 65%);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+
+.container {
+  width: 100%;
+  max-width: 900px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 30px 10px;
+}
+
+header h1 {
+  color: var(--blue);
+  font-size: 2rem;
+  margin-bottom: 5px;
+  letter-spacing: 2px;
+}
+
+header p { color: var(--muted); }
+
+.back {
+  display: inline-block;
+  color: var(--blue);
+  text-decoration: none;
+  margin-bottom: 15px;
+}
+
+.panel {
+  background: rgba(17, 26, 54, 0.94);
+  border: 1px solid #35416b;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 18px 0;
+}
+
+h2, h3 { color: var(--blue); }
+
+label {
+  display: block;
+  margin: 15px 0 6px;
+  color: var(--muted);
+}
+
+select, button {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #59658e;
+  background: #080d22;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+button {
+  background: linear-gradient(100deg, #6853bd, #287cae);
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:focus, select:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.lesson {
+  border-left: 3px solid var(--purple);
+  padding-left: 15px;
+  margin: 20px 0;
+}
+
+.example {
+  background: #202b50;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 12px 0;
+}
+
+.muted { color: var(--muted); }
+
+.question {
+  border-top: 1px solid #35416b;
+  padding-top: 15px;
+  margin-top: 18px;
+}
+
+.answer {
+  display: block;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #46547e;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.answer input { margin-right: 8px; }
+
+#quizResult {
+  margin-top: 15px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px 5px;
+  font-size: 0.9rem;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <a class="back" href="./index.html">← Retour à la galaxie OMNISIA</a>
+  <h1>🎓 OMNISIA ACADÉMIE</h1>
+  <p>Apprendre, comprendre et progresser à son rythme.</p>
+</header>
+
+<section class="panel">
+  <h2>Explorer les parcours scolaires</h2>
+  <p class="muted">
+    Choisis ton programme et ton niveau pour découvrir les contenus disponibles.
+  </p>
+
+  <label for="programme">Programme scolaire</label>
+  <select id="programme">
+    <option value="pf">Polynésie française</option>
+    <option value="fr">France</option>
+  </select>
+
+  <label for="niveau">Niveau d'études</label>
+  <select id="niveau">
+    <option value="primaire">Primaire</option>
+    <option value="college" selected>Collège</option>
+    <option value="lycee">Lycée</option>
+    <option value="superieur">Supérieur</option>
+  </select>
+
+  <label for="classe">Classe</label>
+  <select id="classe">
+    <option value="6e">6e</option>
+    <option value="5e">5e</option>
+    <option value="4e">4e</option>
+    <option value="3e">3e</option>
+  </select>
+
+  <label for="matiere">Matière</label>
+  <select id="matiere">
+    <option value="maths">Mathématiques</option>
+  </select>
+
+  <p id="parcoursMessage" class="muted">
+    Première leçon disponible : Mathématiques — 6e.
+  </p>
+</section>
+
+<section class="panel" id="lecon">
+  <h2>Mathématiques — 6e</h2>
+  <h3>Chapitre 1 : Les nombres entiers et décimaux</h3>
+  <h3>Leçon 1 : Comprendre, lire et comparer les nombres</h3>
+
+  <div class="lesson">
+    <h3>Objectifs de la leçon</h3>
+    <ul>
+      <li>Lire et écrire les nombres entiers et décimaux.</li>
+      <li>Comprendre la valeur de chaque chiffre.</li>
+      <li>Comparer et ranger les nombres.</li>
+      <li>Arrondir un nombre décimal.</li>
+    </ul>
+  </div>
+
+  <h3>1. Comprendre la valeur des chiffres</h3>
+  <p>
+    Dans un nombre, chaque chiffre possède une valeur qui dépend de sa position.
+  </p>
+
+  <div class="example">
+    <strong>Exemple : 2 458</strong><br>
+    2 000 + 400 + 50 + 8
+  </div>
+
+  <p>Dans un nombre décimal, on trouve aussi :</p>
+  <ul>
+    <li>Les dixièmes : premier chiffre après la virgule.</li>
+    <li>Les centièmes : deuxième chiffre après la virgule.</li>
+    <li>Les millièmes : troisième chiffre après la virgule.</li>
+  </ul>
+
+  <div class="example">
+    <strong>Exemple : 24,735</strong><br>
+    20 + 4 + 0,7 + 0,03 + 0,005
+  </div>
+
+  <h3>2. Comparer les nombres décimaux</h3>
+  <p>
+    Pour comparer deux nombres décimaux, on compare d'abord leur partie entière,
+    puis les chiffres après la virgule.
+  </p>
+
+  <div class="example">
+    4,8 est supérieur à 4,65 car 4,80 est supérieur à 4,65.<br>
+    3,50 est égal à 3,5.
+  </div>
+
+  <h3>3. Ranger les nombres</h3>
+  <p>
+    Ranger dans l'ordre croissant signifie commencer par le plus petit nombre.
+  </p>
+
+  <div class="example">
+    1,8 &lt; 2,5 &lt; 3,1 &lt; 4,2
+  </div>
+
+  <h3>4. Arrondir un nombre</h3>
+  <p>
+    Pour arrondir au nombre entier le plus proche, on regarde le chiffre
+    des dixièmes. S'il est inférieur à 5, on garde l'entier.
+    S'il est égal ou supérieur à 5, on augmente l'entier de 1.
+  </p>
+
+  <div class="example">
+    12,34 arrondi à l'unité : 12<br>
+    12,78 arrondi à l'unité : 13<br>
+    12,746 arrondi au dixième : 12,7
+  </div>
+
+  <h3>5. Exemple inspiré de la Polynésie française</h3>
+  <p>
+    Un trajet fictif comprend deux portions : 12,5 km puis 8,75 km.
+    Quelle est la distance totale ?
+  </p>
+
+  <div class="example">
+    12,5 + 8,75 = <strong>21,25 km</strong>
+  </div>
+
+  <p class="muted">
+    Cet exemple est un exercice fictif pour s'entraîner avec les nombres décimaux.
+  </p>
+</section>
+
+<section class="panel">
+  <h2>🧠 Vérifie tes connaissances</h2>
+  <p class="muted">Réponds aux cinq questions, puis vérifie ton résultat.</p>
+
+  <form id="quizForm">
+
+    <div class="question">
+      <strong>1. Dans le nombre 3 582, quelle est la valeur du chiffre 5 ?</strong>
+      <label class="answer"><input type="radio" name="q1" value="a"> 5</label>
+      <label class="answer"><input type="radio" name="q1" value="b"> 50</label>
+      <label class="answer"><input type="radio" name="q1" value="c"> 500</label>
+    </div>
+
+    <div class="question">
+      <strong>2. Dans 14,276, quel chiffre représente les centièmes ?</strong>
+      <label class="answer"><input type="radio" name="q2" value="a"> 2</label>
+      <label class="answer"><input type="radio" name="q2" value="b"> 7</label>
+      <label class="answer"><input type="radio" name="q2" value="c"> 6</label>
+    </div>
+
+    <div class="question">
+      <strong>3. Quelle comparaison est correcte ?</strong>
+      <label class="answer"><input type="radio" name="q3" value="a"> 4,8 &lt; 4,65</label>
+      <label class="answer"><input type="radio" name="q3" value="b"> 4,8 &gt; 4,65</label>
+      <label class="answer"><input type="radio" name="q3" value="c"> 4,8 = 4,65</label>
+    </div>
+
+    <div class="question">
+      <strong>4. Quel est l'ordre croissant correct ?</strong>
+      <label class="answer"><input type="radio" name="q4" value="a"> 3,5 — 2,4 — 1,8</label>
+      <label class="answer"><input type="radio" name="q4" value="b"> 1,8 — 2,4 — 3,5</label>
+      <label class="answer"><input type="radio" name="q4" value="c"> 2,4 — 1,8 — 3,5</label>
+    </div>
+
+    <div class="question">
+      <strong>5. Quel est l'arrondi de 8,76 au dixième ?</strong>
+      <label class="answer"><input type="radio" name="q5" value="a"> 8,7</label>
+      <label class="answer"><input type="radio" name="q5" value="b"> 8,76</label>
+      <label class="answer"><input type="radio" name="q5" value="c"> 8,8</label>
+    </div>
+
+    <button type="submit">Vérifier mes réponses</button>
+  </form>
+
+  <p id="quizResult" aria-live="polite"></p>
+</section>
+
+<section class="panel">
+  <h2>🌱 Les prochains parcours</h2>
+  <p>
+    D'autres matières, classes et niveaux seront ajoutés progressivement.
+    Les contenus seront développés et vérifiés en fonction des programmes
+    scolaires de Polynésie française et de France.
+  </p>
+  <p class="muted">
+    Les parcours autres que la première leçon de mathématiques présentée ici
+    sont encore en préparation.
+  </p>
+</section>
+
+<footer>
+  OMNISIA ACADÉMIE — L'exploration du savoir à portée de tous.
+</footer>
+
+</div>
+
+<script>
+const niveau = document.getElementById("niveau");
+const classe = document.getElementById("classe");
+const message = document.getElementById("parcoursMessage");
+const lecon = document.getElementById("lecon");
+
+const classes = {
+  primaire: ["CP", "CE1", "CE2", "CM1", "CM2"],
+  college: ["6e", "5e", "4e", "3e"],
+  lycee: ["Seconde", "Première", "Terminale"],
+  superieur: ["Licence", "Master", "Doctorat"]
+};
+
+function updateClasses() {
+  classe.innerHTML = "";
+
+  classes[niveau.value].forEach(nom => {
+    const option = document.createElement("option");
+    option.value = nom;
+    option.textContent = nom;
+    classe.appendChild(option);
+  });
+
+  updateLesson();
+}
+
+function updateLesson() {
+  const disponible =
+    niveau.value === "college" && classe.value === "6e";
+
+  lecon.hidden = !disponible;
+
+  if (disponible) {
+    message.textContent =
+      "Première leçon disponible : Mathématiques — 6e.";
+  } else {
+    message.textContent =
+      "Ce parcours est en préparation. La première leçon disponible est Mathématiques — 6e.";
+  }
+}
+
+niveau.addEventListener("change", updateClasses);
+classe.addEventListener("change", updateLesson);
+
+updateClasses();
+
+document.getElementById("quizForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const answers = {
+    q1: "c",
+    q2: "b",
+    q3: "b",
+    q4: "b",
+    q5: "c"
+  };
+
+  let score = 0;
+  let unanswered = 0;
+
+  for (const question in answers) {
+    const selected = document.querySelector(
+      'input[name="' + question + '"]:checked'
+    );
+
+    if (!selected) {
+      unanswered++;
+    } else if (selected.value === answers[question]) {
+      score++;
+    }
+  }
+
+  const result = document.getElementById("quizResult");
+
+  if (unanswered > 0) {
+    result.textContent =
+      "Il reste " + unanswered + " question(s) sans réponse.";
+  } else {
+    result.textContent =
+      "Résultat : " + score + " / 5. " +
+      (score === 5
+        ? "Excellent travail !"
+        : "Continue tes efforts, tu progresses !");
+  }
+});
+</script>
+
+</body>
+</html>
