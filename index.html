@@ -6,7 +6,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d22">
 <meta name="description" content="OMNISIA — Encyclopédie interactive des connaissances.">
-   <link rel="manifest" href="manifest.json">
 <title>OMNISIA — Version 1.5</title>
 <style>
 :root{color-scheme:dark;--bg:#070c1d;--panel:#101b38;--line:#49639c;--blue:#9dc5ff;--gold:#ffe29a;--muted:#b9c9ed}
@@ -73,17 +72,27 @@ h3{color:#bcd3ff}
 footer{padding:20px;color:#7f91bb;font-size:12px}
 @media(max-width:560px){#galaxy3d{height:55vh;min-height:350px}.panel{padding:13px}.section{padding:14px 10px}.content{padding:13px}#knowledgeMap{height:270px}.map-node{width:68px;height:68px;font-size:9px}.map-center{width:84px;height:84px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  .academy-link {
+  display: block;
+  width: fit-content;
+  margin: 18px auto;
+  padding: 12px 22px;
+  border: 1px solid #55dfff;
+  border-radius: 12px;
+  background: rgba(20, 90, 130, 0.25);
+  color: #55dfff;
+  text-decoration: none;
+  font-weight: bold;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.academy-link:hover {
+  background: rgba(20, 90, 130, 0.5);
+  transform: translateY(-2px);
+}
 </style>
 </head>
-   <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js")
-      .then(() => console.log("OMNISIA : Service Worker activé"))
-      .catch(error => console.error("Erreur Service Worker :", error));
-  });
-}
-     </script>
 <body>
 
 <header>
@@ -91,6 +100,7 @@ if ("serviceWorker" in navigator) {
 <div class="subtitle">GALAXY — VERSION 1.5</div>
 <p>Une encyclopédie interactive pour explorer, comprendre et relier les connaissances.</p>
 </header>
+  <a class="academy-link" href="./academie.html">🎓 OMNISIA ACADÉMIE</a>
 
 <div id="searchArea">
 <input id="searchInput" type="search" placeholder="Rechercher un domaine, un sujet ou un chercheur…" aria-label="Rechercher">
