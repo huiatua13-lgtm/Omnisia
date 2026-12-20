@@ -75,6 +75,15 @@ footer{padding:20px;color:#7f91bb;font-size:12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
+   <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("OMNISIA : Service Worker activé"))
+      .catch(error => console.error("Erreur Service Worker :", error));
+  });
+}
+     </script>
 <body>
 
 <header>
