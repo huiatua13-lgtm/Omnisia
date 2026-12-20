@@ -1,12 +1,27 @@
+
 {
-  "background_color": "#080d22",
+  "id": "./",
+  "name": "OMNISIA",
+  "short_name": "OMNISIA",
   "description": "OMNISIA — Encyclopédie interactive des connaissances.",
+  "lang": "fr",
   "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "name": "huiatua13-lgtm.github",
   "orientation": "any",
-  "scope": "/",
-  "short_name": "huiatua13-lgtm.github",
-  "start_url": "/",
-  "theme_color": "#080d22"
+  "background_color": "#080d22",
+  "theme_color": "#080d22",
+  "icons": [
+    {
+      "src": "./omnisia-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./omnisia-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
