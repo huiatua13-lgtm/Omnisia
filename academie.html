@@ -140,9 +140,50 @@ button:focus, select:focus {
 
 .answer input { margin-right: 8px; }
 
-#quizResult {
+#quizResult, #fractionsQuizResult {
   margin-top: 15px;
   font-weight: bold;
+}
+
+.correction {
+  background: rgba(104, 224, 176, 0.08);
+  border-left: 3px solid var(--green);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+}
+
+.exercise {
+  background: #202b50;
+  border-radius: 10px;
+  padding: 14px;
+  margin: 15px 0;
+}
+
+.exercise summary {
+  color: var(--blue);
+  font-weight: bold;
+  cursor: pointer;
+  padding: 5px 0;
+}
+
+.fraction {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.15;
+  margin: 0 4px;
+  font-weight: bold;
+}
+
+.fraction span:first-child {
+  border-bottom: 2px solid currentColor;
+  padding: 0 5px 3px;
+}
+
+.fraction span:last-child {
+  padding: 3px 5px 0;
 }
 
 footer {
@@ -215,94 +256,362 @@ footer {
 
 <section class="panel" id="lecon">
   <h2>Mathématiques — 6e</h2>
-  <p class="status">✓ Première leçon disponible</p>
+  <p class="status">✓ Deux leçons disponibles</p>
 
   <div class="info">
-    Cette leçon constitue une ressource d'apprentissage.
-    Son alignement détaillé sur chaque programme officiel reste à vérifier.
+    Ces leçons constituent des ressources d'apprentissage.
+    Leur alignement détaillé sur chaque programme officiel reste à vérifier.
   </div>
 
-  <h3>Chapitre 1 : Les nombres entiers et décimaux</h3>
-  <h3>Leçon 1 : Comprendre, lire et comparer les nombres</h3>
+  <label for="leconChoisie">Choisir une leçon</label>
+  <select id="leconChoisie">
+    <option value="nombres">Leçon 1 — Les nombres entiers et décimaux</option>
+    <option value="fractions">Leçon 2 — Découvrir les fractions</option>
+  </select>
 
-  <div class="lesson">
-    <h3>Objectifs de la leçon</h3>
+  <div id="lessonNumbers">
+
+    <h3>Chapitre 1 : Les nombres entiers et décimaux</h3>
+    <h3>Leçon 1 : Comprendre, lire et comparer les nombres</h3>
+
+    <div class="lesson">
+      <h3>Objectifs de la leçon</h3>
+      <ul>
+        <li>Lire et écrire les nombres entiers et décimaux.</li>
+        <li>Comprendre la valeur de chaque chiffre.</li>
+        <li>Comparer et ranger les nombres.</li>
+        <li>Arrondir un nombre décimal.</li>
+      </ul>
+    </div>
+
+    <h3>1. Comprendre la valeur des chiffres</h3>
+    <p>
+      Dans un nombre, chaque chiffre possède une valeur qui dépend de sa position.
+    </p>
+
+    <div class="example">
+      <strong>Exemple : 2 458</strong><br>
+      2 000 + 400 + 50 + 8
+    </div>
+
+    <p>Dans un nombre décimal, on trouve aussi :</p>
     <ul>
-      <li>Lire et écrire les nombres entiers et décimaux.</li>
-      <li>Comprendre la valeur de chaque chiffre.</li>
-      <li>Comparer et ranger les nombres.</li>
-      <li>Arrondir un nombre décimal.</li>
+      <li>Les dixièmes : premier chiffre après la virgule.</li>
+      <li>Les centièmes : deuxième chiffre après la virgule.</li>
+      <li>Les millièmes : troisième chiffre après la virgule.</li>
     </ul>
+
+    <div class="example">
+      <strong>Exemple : 24,735</strong><br>
+      20 + 4 + 0,7 + 0,03 + 0,005
+    </div>
+
+    <h3>2. Comparer les nombres décimaux</h3>
+    <p>
+      Pour comparer deux nombres décimaux, on compare d'abord leur partie entière,
+      puis les chiffres après la virgule.
+    </p>
+
+    <div class="example">
+      4,8 est supérieur à 4,65 car 4,80 est supérieur à 4,65.<br>
+      3,50 est égal à 3,5.
+    </div>
+
+    <h3>3. Ranger les nombres</h3>
+    <p>
+      Ranger dans l'ordre croissant signifie commencer par le plus petit nombre.
+    </p>
+
+    <div class="example">
+      1,8 &lt; 2,5 &lt; 3,1 &lt; 4,2
+    </div>
+
+    <h3>4. Arrondir un nombre</h3>
+    <p>
+      Pour arrondir au nombre entier le plus proche, on regarde le chiffre
+      des dixièmes. S'il est inférieur à 5, on garde l'entier.
+      S'il est égal ou supérieur à 5, on augmente l'entier de 1.
+    </p>
+
+    <div class="example">
+      12,34 arrondi à l'unité : 12<br>
+      12,78 arrondi à l'unité : 13<br>
+      12,746 arrondi au dixième : 12,7
+    </div>
+
+    <h3>5. Exemple inspiré de la Polynésie française</h3>
+    <p>
+      Un trajet fictif comprend deux portions : 12,5 km puis 8,75 km.
+      Quelle est la distance totale ?
+    </p>
+
+    <div class="example">
+      12,5 + 8,75 = <strong>21,25 km</strong>
+    </div>
+
+    <p class="muted">
+      Cet exemple est un exercice fictif pour s'entraîner avec les nombres décimaux.
+    </p>
   </div>
 
-  <h3>1. Comprendre la valeur des chiffres</h3>
-  <p>
-    Dans un nombre, chaque chiffre possède une valeur qui dépend de sa position.
-  </p>
+  <div id="lessonFractions" hidden>
 
-  <div class="example">
-    <strong>Exemple : 2 458</strong><br>
-    2 000 + 400 + 50 + 8
+    <h3>Chapitre 2 : Découvrir les fractions</h3>
+    <h3>Leçon 2 : Comprendre, lire et utiliser les fractions</h3>
+
+    <div class="lesson">
+      <h3>Objectifs de la leçon</h3>
+      <ul>
+        <li>Comprendre ce qu'est une fraction.</li>
+        <li>Identifier le numérateur et le dénominateur.</li>
+        <li>Représenter une fraction avec des parts égales.</li>
+        <li>Reconnaître des fractions équivalentes.</li>
+        <li>Calculer une fraction simple d'une quantité.</li>
+      </ul>
+    </div>
+
+    <h3>1. Qu'est-ce qu'une fraction ?</h3>
+    <p>
+      Une fraction permet de représenter une ou plusieurs parts d'un tout
+      partagé en parts égales.
+    </p>
+
+    <div class="example">
+      Imagine une pizza partagée en 4 parts égales.
+      Si tu prends 1 part, tu prends un quart de la pizza :
+      <span class="fraction"><span>1</span><span>4</span></span>
+    </div>
+
+    <p>
+      Une fraction s'écrit avec deux nombres séparés par une barre :
+    </p>
+
+    <div class="example">
+      <span class="fraction"><span>3</span><span>4</span></span>
+      <br><br>
+      <strong>3</strong> est le numérateur : il indique le nombre de parts prises.<br>
+      <strong>4</strong> est le dénominateur : il indique en combien de parts égales
+      le tout est partagé.
+    </div>
+
+    <div class="info">
+      À retenir : le dénominateur ne peut pas être égal à zéro.
+      On ne peut pas partager un tout en zéro part.
+    </div>
+
+    <h3>2. Comprendre les fractions avec des exemples</h3>
+    <p>
+      Si une tablette de chocolat est divisée en 8 carrés égaux et que l'on en
+      prend 3, la fraction correspondante est :
+    </p>
+
+    <div class="example">
+      <span class="fraction"><span>3</span><span>8</span></span>
+      <br>
+      3 carrés pris sur 8 carrés au total.
+    </div>
+
+    <p>Voici d'autres exemples :</p>
+
+    <div class="example">
+      <span class="fraction"><span>1</span><span>2</span></span>
+      = une moitié.<br><br>
+      <span class="fraction"><span>1</span><span>3</span></span>
+      = un tiers.<br><br>
+      <span class="fraction"><span>1</span><span>4</span></span>
+      = un quart.
+    </div>
+
+    <h3>3. Reconnaître des fractions équivalentes</h3>
+    <p>
+      Deux fractions peuvent représenter la même quantité, même si leurs
+      numérateurs et leurs dénominateurs sont différents.
+    </p>
+
+    <div class="example">
+      <span class="fraction"><span>1</span><span>2</span></span>
+      =
+      <span class="fraction"><span>2</span><span>4</span></span>
+      =
+      <span class="fraction"><span>4</span><span>8</span></span>
+      <br><br>
+      Ces trois fractions représentent la moitié d'un même tout.
+    </div>
+
+    <p>
+      Pour obtenir une fraction équivalente, on peut multiplier
+      le numérateur et le dénominateur par un même nombre non nul.
+    </p>
+
+    <div class="example">
+      <span class="fraction"><span>1 × 2</span><span>2 × 2</span></span>
+      =
+      <span class="fraction"><span>2</span><span>4</span></span>
+    </div>
+
+    <h3>4. Additionner des fractions simples</h3>
+    <p>
+      Lorsque deux fractions ont le même dénominateur, on additionne
+      les numérateurs et on conserve le dénominateur.
+    </p>
+
+    <div class="example">
+      <span class="fraction"><span>2</span><span>5</span></span>
+      +
+      <span class="fraction"><span>1</span><span>5</span></span>
+      =
+      <span class="fraction"><span>2 + 1</span><span>5</span></span>
+      =
+      <span class="fraction"><span>3</span><span>5</span></span>
+    </div>
+
+    <div class="info">
+      Attention : cette méthode s'applique ici aux fractions qui ont
+      le même dénominateur.
+    </div>
+
+    <h3>5. Comparer deux fractions de même dénominateur</h3>
+    <p>
+      Quand deux fractions ont le même dénominateur, la plus grande
+      est celle qui possède le plus grand numérateur.
+    </p>
+
+    <div class="example">
+      <span class="fraction"><span>3</span><span>4</span></span>
+      est supérieur à
+      <span class="fraction"><span>2</span><span>4</span></span>
+      car 3 parts sont plus grandes que 2 parts lorsque les parts
+      sont de même taille.
+    </div>
+
+    <h3>6. Calculer une fraction d'une quantité</h3>
+    <p>
+      Pour trouver une fraction simple d'une quantité, on peut commencer
+      par diviser cette quantité par le dénominateur.
+    </p>
+
+    <div class="example">
+      Combien représentent les trois quarts de 20 ?
+      <br><br>
+      20 ÷ 4 = 5<br>
+      5 × 3 = 15<br><br>
+      <strong>Les trois quarts de 20 représentent 15.</strong>
+    </div>
+
+    <h3>7. Exemple inspiré de la vie quotidienne en Polynésie</h3>
+    <p>
+      Une famille partage un plateau de fruits en 8 parts égales.
+      Trois parts sont consommées au déjeuner.
+      Quelle fraction du plateau a été consommée ?
+    </p>
+
+    <div class="example">
+      3 parts consommées sur 8 parts au total :
+      <br><br>
+      <strong>
+        <span class="fraction"><span>3</span><span>8</span></span>
+      </strong>
+      du plateau a été consommé.
+    </div>
+
+    <p class="muted">
+      Cet exemple est fictif et sert uniquement à illustrer l'utilisation
+      des fractions dans une situation quotidienne.
+    </p>
+
+    <h3>✏️ Exercices corrigés</h3>
+    <p class="muted">
+      Essaie de répondre avant d'ouvrir chaque correction.
+    </p>
+
+    <div class="exercise">
+      <strong>Exercice 1 : Identifier les éléments d'une fraction</strong>
+      <p>
+        Dans la fraction
+        <span class="fraction"><span>3</span><span>8</span></span>,
+        quel est le numérateur et quel est le dénominateur ?
+      </p>
+      <details>
+        <summary>Voir la correction</summary>
+        <div class="correction">
+          Le numérateur est 3 : il indique les parts prises.<br>
+          Le dénominateur est 8 : il indique les parts égales du tout.
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <strong>Exercice 2 : Additionner des fractions</strong>
+      <p>
+        Calcule :
+        <span class="fraction"><span>2</span><span>5</span></span>
+        +
+        <span class="fraction"><span>1</span><span>5</span></span>
+      </p>
+      <details>
+        <summary>Voir la correction</summary>
+        <div class="correction">
+          On conserve le dénominateur 5 et on additionne les numérateurs :
+          2 + 1 = 3.<br>
+          Résultat :
+          <strong><span class="fraction"><span>3</span><span>5</span></span></strong>.
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <strong>Exercice 3 : Soustraire des fractions</strong>
+      <p>
+        Calcule :
+        <span class="fraction"><span>7</span><span>10</span></span>
+        −
+        <span class="fraction"><span>2</span><span>10</span></span>
+      </p>
+      <details>
+        <summary>Voir la correction</summary>
+        <div class="correction">
+          On conserve le dénominateur 10 et on soustrait les numérateurs :
+          7 − 2 = 5.<br>
+          Résultat :
+          <span class="fraction"><span>5</span><span>10</span></span>,
+          qui peut aussi s'écrire
+          <span class="fraction"><span>1</span><span>2</span></span>.
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <strong>Exercice 4 : Calculer une fraction d'une quantité</strong>
+      <p>
+        Calcule le tiers de 12.
+      </p>
+      <details>
+        <summary>Voir la correction</summary>
+        <div class="correction">
+          On divise 12 par 3 : 12 ÷ 3 = 4.<br>
+          Le tiers de 12 est donc <strong>4</strong>.
+        </div>
+      </details>
+    </div>
+
+    <div class="exercise">
+      <strong>Exercice 5 : Trouver une fraction équivalente</strong>
+      <p>
+        Quelle fraction équivaut à
+        <span class="fraction"><span>2</span><span>3</span></span>
+        si on multiplie le numérateur et le dénominateur par 2 ?
+      </p>
+      <details>
+        <summary>Voir la correction</summary>
+        <div class="correction">
+          2 × 2 = 4 et 3 × 2 = 6.<br>
+          La fraction équivalente est
+          <strong><span class="fraction"><span>4</span><span>6</span></span></strong>.
+        </div>
+      </details>
+    </div>
+
   </div>
-
-  <p>Dans un nombre décimal, on trouve aussi :</p>
-  <ul>
-    <li>Les dixièmes : premier chiffre après la virgule.</li>
-    <li>Les centièmes : deuxième chiffre après la virgule.</li>
-    <li>Les millièmes : troisième chiffre après la virgule.</li>
-  </ul>
-
-  <div class="example">
-    <strong>Exemple : 24,735</strong><br>
-    20 + 4 + 0,7 + 0,03 + 0,005
-  </div>
-
-  <h3>2. Comparer les nombres décimaux</h3>
-  <p>
-    Pour comparer deux nombres décimaux, on compare d'abord leur partie entière,
-    puis les chiffres après la virgule.
-  </p>
-
-  <div class="example">
-    4,8 est supérieur à 4,65 car 4,80 est supérieur à 4,65.<br>
-    3,50 est égal à 3,5.
-  </div>
-
-  <h3>3. Ranger les nombres</h3>
-  <p>
-    Ranger dans l'ordre croissant signifie commencer par le plus petit nombre.
-  </p>
-
-  <div class="example">
-    1,8 &lt; 2,5 &lt; 3,1 &lt; 4,2
-  </div>
-
-  <h3>4. Arrondir un nombre</h3>
-  <p>
-    Pour arrondir au nombre entier le plus proche, on regarde le chiffre
-    des dixièmes. S'il est inférieur à 5, on garde l'entier.
-    S'il est égal ou supérieur à 5, on augmente l'entier de 1.
-  </p>
-
-  <div class="example">
-    12,34 arrondi à l'unité : 12<br>
-    12,78 arrondi à l'unité : 13<br>
-    12,746 arrondi au dixième : 12,7
-  </div>
-
-  <h3>5. Exemple inspiré de la Polynésie française</h3>
-  <p>
-    Un trajet fictif comprend deux portions : 12,5 km puis 8,75 km.
-    Quelle est la distance totale ?
-  </p>
-
-  <div class="example">
-    12,5 + 8,75 = <strong>21,25 km</strong>
-  </div>
-
-  <p class="muted">
-    Cet exemple est un exercice fictif pour s'entraîner avec les nombres décimaux.
-  </p>
 </section>
 
 <section class="panel" id="quizPanel">
@@ -352,6 +661,55 @@ footer {
   <p id="quizResult" aria-live="polite"></p>
 </section>
 
+<section class="panel" id="fractionsQuizPanel" hidden>
+  <h2>🧠 Quiz — Les fractions</h2>
+  <p class="muted">
+    Réponds aux cinq questions pour vérifier ce que tu as compris.
+  </p>
+
+  <form id="fractionsQuizForm">
+
+    <div class="question">
+      <strong>1. Dans la fraction 3/5, quel est le numérateur ?</strong>
+      <label class="answer"><input type="radio" name="f1" value="a"> 5</label>
+      <label class="answer"><input type="radio" name="f1" value="b"> 3</label>
+      <label class="answer"><input type="radio" name="f1" value="c"> 8</label>
+    </div>
+
+    <div class="question">
+      <strong>2. Quelle fraction représente la même quantité que 1/2 ?</strong>
+      <label class="answer"><input type="radio" name="f2" value="a"> 2/4</label>
+      <label class="answer"><input type="radio" name="f2" value="b"> 1/4</label>
+      <label class="answer"><input type="radio" name="f2" value="c"> 3/4</label>
+    </div>
+
+    <div class="question">
+      <strong>3. Combien font 2/7 + 3/7 ?</strong>
+      <label class="answer"><input type="radio" name="f3" value="a"> 5/14</label>
+      <label class="answer"><input type="radio" name="f3" value="b"> 6/7</label>
+      <label class="answer"><input type="radio" name="f3" value="c"> 5/7</label>
+    </div>
+
+    <div class="question">
+      <strong>4. Quelle fraction est la plus grande ?</strong>
+      <label class="answer"><input type="radio" name="f4" value="a"> 2/4</label>
+      <label class="answer"><input type="radio" name="f4" value="b"> 3/4</label>
+      <label class="answer"><input type="radio" name="f4" value="c"> Elles sont égales</label>
+    </div>
+
+    <div class="question">
+      <strong>5. Combien représentent les 1/4 de 20 ?</strong>
+      <label class="answer"><input type="radio" name="f5" value="a"> 4</label>
+      <label class="answer"><input type="radio" name="f5" value="b"> 10</label>
+      <label class="answer"><input type="radio" name="f5" value="c"> 5</label>
+    </div>
+
+    <button type="submit">Vérifier mes réponses</button>
+  </form>
+
+  <p id="fractionsQuizResult" aria-live="polite"></p>
+</section>
+
 <section class="panel">
   <h2>🌱 Les prochains parcours</h2>
   <p>
@@ -360,8 +718,8 @@ footer {
     scolaires de Polynésie française et de France.
   </p>
   <p class="muted">
-    Pour le moment, seule la leçon de mathématiques de 6e présentée ici
-    est disponible. Les autres parcours sont en préparation.
+    Pour le moment, deux leçons de mathématiques de 6e sont disponibles.
+    Les autres parcours sont en préparation.
   </p>
 </section>
 
@@ -380,6 +738,10 @@ const message = document.getElementById("parcoursMessage");
 const programmeInfo = document.getElementById("programmeInfo");
 const lecon = document.getElementById("lecon");
 const quizPanel = document.getElementById("quizPanel");
+const fractionsQuizPanel = document.getElementById("fractionsQuizPanel");
+const leconChoisie = document.getElementById("leconChoisie");
+const lessonNumbers = document.getElementById("lessonNumbers");
+const lessonFractions = document.getElementById("lessonFractions");
 
 const classes = {
   primaire: ["CP", "CE1", "CE2", "CM1", "CM2"],
@@ -472,14 +834,21 @@ function updateLesson() {
     matiere.value === "maths";
 
   lecon.hidden = !disponible;
-  quizPanel.hidden = !disponible;
+
+  const fractionsChoisies = leconChoisie.value === "fractions";
+
+  lessonNumbers.hidden = fractionsChoisies;
+  lessonFractions.hidden = !fractionsChoisies;
+
+  quizPanel.hidden = !disponible || fractionsChoisies;
+  fractionsQuizPanel.hidden = !disponible || !fractionsChoisies;
 
   if (disponible) {
     message.textContent =
-      "✓ Leçon disponible : Mathématiques — 6e. Tu peux commencer à apprendre !";
+      "✓ Deux leçons disponibles : Mathématiques — 6e. Tu peux commencer à apprendre !";
   } else {
     message.textContent =
-      "Ce parcours est en préparation. La seule leçon actuellement disponible est Mathématiques — 6e, au collège.";
+      "Ce parcours est en préparation. Les deux leçons actuellement disponibles sont Mathématiques — 6e, au collège.";
   }
 }
 
@@ -487,6 +856,7 @@ programme.addEventListener("change", updateProgramme);
 niveau.addEventListener("change", updateClasses);
 classe.addEventListener("change", updateLesson);
 matiere.addEventListener("change", updateLesson);
+leconChoisie.addEventListener("change", updateLesson);
 
 updateProgramme();
 updateClasses();
@@ -518,6 +888,46 @@ document.getElementById("quizForm").addEventListener("submit", function(event) {
   }
 
   const result = document.getElementById("quizResult");
+
+  if (unanswered > 0) {
+    result.textContent =
+      "Il reste " + unanswered + " question(s) sans réponse.";
+  } else {
+    result.textContent =
+      "Résultat : " + score + " / 5. " +
+      (score === 5
+        ? "Excellent travail !"
+        : "Continue tes efforts, tu progresses !");
+  }
+});
+
+document.getElementById("fractionsQuizForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const answers = {
+    f1: "b",
+    f2: "a",
+    f3: "c",
+    f4: "b",
+    f5: "c"
+  };
+
+  let score = 0;
+  let unanswered = 0;
+
+  for (const question in answers) {
+    const selected = document.querySelector(
+      'input[name="' + question + '"]:checked'
+    );
+
+    if (!selected) {
+      unanswered++;
+    } else if (selected.value === answers[question]) {
+      score++;
+    }
+  }
+
+  const result = document.getElementById("fractionsQuizResult");
 
   if (unanswered > 0) {
     result.textContent =
