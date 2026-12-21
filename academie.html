@@ -267,6 +267,7 @@ footer {
   <select id="leconChoisie">
     <option value="nombres">Leçon 1 — Les nombres entiers et décimaux</option>
     <option value="fractions">Leçon 2 — Découvrir les fractions</option>
+    <option value="operations">Leçon 3 — Les quatre opérations</option>
   </select>
 
   <div id="lessonNumbers">
@@ -612,6 +613,148 @@ footer {
     </div>
 
   </div>
+  
+<div id="lessonOperations" hidden>
+
+  <h3>Chapitre 3 : Maîtriser les calculs</h3>
+  <h3>Leçon 3 : Les quatre opérations</h3>
+
+  <div class="lesson">
+    <h3>Objectifs de la leçon</h3>
+    <ul>
+      <li>Comprendre les quatre opérations.</li>
+      <li>Savoir additionner et soustraire.</li>
+      <li>Savoir multiplier et diviser.</li>
+      <li>Respecter les priorités opératoires.</li>
+      <li>Résoudre des problèmes simples.</li>
+    </ul>
+  </div>
+
+  <h3>1. L'addition (+)</h3>
+  <p>L'addition permet de réunir plusieurs quantités.</p>
+  <div class="example">
+    24 + 15 = 39<br>
+    39 est la somme.
+  </div>
+
+  <h3>2. La soustraction (−)</h3>
+  <p>La soustraction permet de retirer une quantité ou de calculer une différence.</p>
+  <div class="example">
+    48 − 17 = 31<br>
+    31 est la différence.
+  </div>
+
+  <h3>3. La multiplication (×)</h3>
+  <p>La multiplication permet d'additionner plusieurs fois le même nombre.</p>
+  <div class="example">
+    4 × 6 = 24<br>
+    24 est le produit.
+  </div>
+
+  <h3>4. La division (÷)</h3>
+  <p>La division permet de partager une quantité en parts égales.</p>
+  <div class="example">
+    24 ÷ 4 = 6<br>
+    Chaque part contient 6 éléments.<br><br>
+    25 ÷ 4 = 6 reste 1.
+  </div>
+  <div class="info">
+    Attention : on ne peut jamais diviser un nombre par zéro.
+  </div>
+
+  <h3>5. Les priorités opératoires</h3>
+  <p>Dans un calcul comportant plusieurs opérations, il faut respecter un ordre précis :</p>
+  <ol>
+    <li>Effectuer les calculs entre parenthèses.</li>
+    <li>Effectuer les multiplications et les divisions.</li>
+    <li>Effectuer les additions et les soustractions.</li>
+  </ol>
+  <p>Lorsque deux opérations ont la même priorité, on calcule de gauche à droite.</p>
+
+  <div class="example">
+    <strong>Exemple 1 :</strong><br>
+    8 + 3 × 4<br>
+    = 8 + 12<br>
+    = 20<br><br>
+
+    <strong>Exemple 2 :</strong><br>
+    (8 + 3) × 4<br>
+    = 11 × 4<br>
+    = 44
+  </div>
+
+  <h3>6. Exemple de la vie quotidienne en Polynésie</h3>
+  <p>
+    Une famille achète 4 paniers contenant chacun 6 mangues.
+    Combien de mangues possède-t-elle au total ?
+  </p>
+  <div class="example">
+    4 × 6 = 24<br>
+    <strong>La famille possède 24 mangues.</strong>
+  </div>
+
+  <h3>7. Exercices corrigés</h3>
+
+  <div class="exercise">
+    <strong>Exercice 1 : Additionner</strong>
+    <p>Calcule : 235 + 148</p>
+    <details>
+      <summary>Voir la correction</summary>
+      <div class="correction">
+        235 + 148 = <strong>383</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <strong>Exercice 2 : Soustraire</strong>
+    <p>Calcule : 600 − 275</p>
+    <details>
+      <summary>Voir la correction</summary>
+      <div class="correction">
+        600 − 275 = <strong>325</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <strong>Exercice 3 : Multiplier</strong>
+    <p>Calcule : 12 × 8</p>
+    <details>
+      <summary>Voir la correction</summary>
+      <div class="correction">
+        12 × 8 = <strong>96</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <strong>Exercice 4 : Diviser</strong>
+    <p>Calcule : 144 ÷ 12</p>
+    <details>
+      <summary>Voir la correction</summary>
+      <div class="correction">
+        144 ÷ 12 = <strong>12</strong>.
+      </div>
+    </details>
+  </div>
+
+  <div class="exercise">
+    <strong>Exercice 5 : Respecter les priorités</strong>
+    <p>Calcule : 10 + 5 × 3</p>
+    <details>
+      <summary>Voir la correction</summary>
+      <div class="correction">
+        On effectue d'abord la multiplication :<br>
+        5 × 3 = 15<br>
+        Puis l'addition :<br>
+        10 + 15 = <strong>25</strong>.
+      </div>
+    </details>
+  </div>
+
+</div>
+
 </section>
 
 <section class="panel" id="quizPanel">
@@ -709,6 +852,54 @@ footer {
 
   <p id="fractionsQuizResult" aria-live="polite"></p>
 </section>
+  
+<section class="panel" id="operationsQuizPanel" hidden>
+  <h2>Quiz — Les quatre opérations</h2>
+  <p>5 questions pour vérifier ce que tu as compris.</p>
+
+  <form id="operationsQuizForm">
+
+    <div class="question">
+      <strong>1. Combien font 125 + 248 ?</strong>
+      <label class="answer"><input type="radio" name="q1" value="a"> 363</label>
+      <label class="answer"><input type="radio" name="q1" value="b"> 373</label>
+      <label class="answer"><input type="radio" name="q1" value="c"> 383</label>
+    </div>
+
+    <div class="question">
+      <strong>2. Combien font 500 − 275 ?</strong>
+      <label class="answer"><input type="radio" name="q2" value="a"> 225</label>
+      <label class="answer"><input type="radio" name="q2" value="b"> 235</label>
+      <label class="answer"><input type="radio" name="q2" value="c"> 215</label>
+    </div>
+
+    <div class="question">
+      <strong>3. Combien font 12 × 8 ?</strong>
+      <label class="answer"><input type="radio" name="q3" value="a"> 86</label>
+      <label class="answer"><input type="radio" name="q3" value="b"> 94</label>
+      <label class="answer"><input type="radio" name="q3" value="c"> 96</label>
+    </div>
+
+    <div class="question">
+      <strong>4. Combien font 144 ÷ 12 ?</strong>
+      <label class="answer"><input type="radio" name="q4" value="a"> 12</label>
+      <label class="answer"><input type="radio" name="q4" value="b"> 14</label>
+      <label class="answer"><input type="radio" name="q4" value="c"> 10</label>
+    </div>
+
+    <div class="question">
+      <strong>5. Calcule : 10 + 5 × 3</strong>
+      <label class="answer"><input type="radio" name="q5" value="a"> 45</label>
+      <label class="answer"><input type="radio" name="q5" value="b"> 25</label>
+      <label class="answer"><input type="radio" name="q5" value="c"> 30</label>
+    </div>
+
+    <button type="submit">Vérifier mes réponses</button>
+  </form>
+
+  <p id="operationsQuizResult" aria-live="polite"></p>
+</section>
+
 
 <section class="panel">
   <h2>🌱 Les prochains parcours</h2>
@@ -739,9 +930,11 @@ const programmeInfo = document.getElementById("programmeInfo");
 const lecon = document.getElementById("lecon");
 const quizPanel = document.getElementById("quizPanel");
 const fractionsQuizPanel = document.getElementById("fractionsQuizPanel");
+  const operationsQuizPanel = document.getElementById("operationsQuizPanel");
 const leconChoisie = document.getElementById("leconChoisie");
 const lessonNumbers = document.getElementById("lessonNumbers");
 const lessonFractions = document.getElementById("lessonFractions");
+const lessonOperations = document.getElementById("lessonOperations");  
 
 const classes = {
   primaire: ["CP", "CE1", "CE2", "CM1", "CM2"],
@@ -836,12 +1029,16 @@ function updateLesson() {
   lecon.hidden = !disponible;
 
   const fractionsChoisies = leconChoisie.value === "fractions";
+  const operationsChoisies = leconChoisie.value === "operations";
 
-  lessonNumbers.hidden = fractionsChoisies;
-  lessonFractions.hidden = !fractionsChoisies;
+  
+lessonNumbers.hidden = fractionsChoisies || operationsChoisies;
+lessonFractions.hidden = !fractionsChoisies;
+lessonOperations.hidden = !operationsChoisies;
 
-  quizPanel.hidden = !disponible || fractionsChoisies;
+quizPanel.hidden = !disponible || fractionsChoisies || operationsChoisies;
   fractionsQuizPanel.hidden = !disponible || !fractionsChoisies;
+  operationsQuizPanel.hidden = !disponible || !operationsChoisies;
 
   if (disponible) {
     message.textContent =
@@ -852,6 +1049,7 @@ function updateLesson() {
   }
 }
 
+programme.addEventListener("change", updateProgramme);
 programme.addEventListener("change", updateProgramme);
 niveau.addEventListener("change", updateClasses);
 classe.addEventListener("change", updateLesson);
